@@ -8,8 +8,10 @@ const $=s=>document.querySelector(s);
 const E=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean=v=>String(v||'').replace(/\s+/g,' ').trim();
 const cleanML=v=>String(v||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/[ \t\u00a0]+/g,' ').trim()).join('\n').replace(/\n{3,}/g,'\n\n').trim();
-const S=()=>{try{return typeof state!=='undefined'?state:null}catch(e){return null}};
-const ALL=()=>{try{return typeof all!=='undefined'&&Array.isArray(all)?all:[]}catch(e){return []}};
+const PV=window.JR_PREVIEW===true&&window.parent!==window;
+const D=PV?window.parent.document:document;
+const S=()=>{try{if(PV)return window.parent.JRState?window.parent.JRState():null;return typeof state!=='undefined'?state:null}catch(e){return null}};
+const ALL=()=>{try{if(PV){const A=window.parent.JRAll&&window.parent.JRAll();return Array.isArray(A)?A:[]}return typeof all!=='undefined'&&Array.isArray(all)?all:[]}catch(e){return []}};
 
 /* ---------- time helpers ---------- */
 function toMin(t){
@@ -103,12 +105,19 @@ const css=`
 .jrX-pt{font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;line-height:1.2}.jrX-pt b{font-weight:600;margin-right:6px}
 .jrX-pb{font-size:14px;line-height:1.5;color:#5a524a;margin:6px 0 0}
 .jrX-plan details{margin-top:10px;font-size:13px}.jrX-plan summary{cursor:pointer;color:#9a8068;letter-spacing:.08em;text-transform:uppercase;font-size:11px;font-weight:600}
-.jrX-pr{margin-top:8px}.jrX-pr div{display:flex;gap:12px;padding:5px 0;border-top:1px solid #f0ebe3;color:#3a3631}.jrX-pr span{min-width:72px;color:#9a8068}
+.jrX-pr{margin-top:8px}.jrX-pr div{display:flex;gap:12px;padding:5px 0;border-top:1px solid #f0ebe3;color:#3a3631}.jrX-pr span{min-width:72px;color:#9a8068}.jrX-pr em{font-style:normal;flex:1}
 .jrP{margin:-8px 0 28px;padding:14px;border:1px solid #ded8cf;border-radius:14px;background:#fff}
 .jrP-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.jrP-tabs button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #ded8cf;background:#fff;font:500 13px -apple-system,Arial,sans-serif}.jrP-tabs button.on{background:#191816!important;color:#fff!important;border-color:#191816!important}
 .jrP-in{width:100%;border:1px solid #ded8cf;border-radius:10px;padding:9px 11px;font:16px -apple-system,Arial,sans-serif;margin-top:6px}
 .jrP-row{display:grid;grid-template-columns:96px 1fr 34px;gap:6px;margin-top:6px}.jrP-row input{border:1px solid #ded8cf;border-radius:8px;padding:8px;font:15px -apple-system,Arial,sans-serif;min-width:0}.jrP-row button{border:1px solid #ded8cf;border-radius:8px;background:#fff}
 .jrX-mini{margin-top:8px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #191816;background:#191816;color:#fff;font:500 12px -apple-system,Arial,sans-serif}
+.jrLP{position:fixed;inset:0;z-index:250;background:#f6f3ee;display:flex;flex-direction:column}
+.jrLP-bar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#191816;color:#f4f1ea}
+.jrLP-t{flex:1;min-width:0}.jrLP-t b{display:block;font:600 10.5px -apple-system,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}.jrLP-hint{background:#f8efe2;color:#7a5a2e;font:12.5px/1.4 -apple-system,Arial,sans-serif;padding:8px 14px}.jrLP-t span{display:block;font:12px -apple-system,Arial,sans-serif;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jrLP-bar button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #5a554e;background:transparent;color:#f4f1ea;font:500 13px -apple-system,Arial,sans-serif}
+.jrLP-bar button.dark{background:#f4f1ea;color:#191816;border-color:#f4f1ea}
+.jrLP-ck{display:flex;align-items:center;gap:6px;font:12px -apple-system,Arial,sans-serif;white-space:nowrap}
+.jrLP-f{flex:1;width:100%;border:0;background:#f6f3ee}
 @media(max-width:520px){.jrX-stats b{font-size:21px}.jrX-share{grid-template-columns:1fr 1fr}}
 `;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -190,6 +199,7 @@ async function enhanceClient(card,isPreview){
     if(!slug){const m=location.pathname.match(/^\/timelines\/([^/]+)/i);if(m){try{slug=(typeof fixedClientRoutes!=='undefined'&&fixedClientRoutes[m[1].toLowerCase()])||null}catch(e){slug=null}}}
     if(!slug)return;
     x=await fetchRow(slug);if(!x)return;
+    if(PV)x.__preview=true;
   }
   const url=isPreview?'(client link)':(window.JR_PUBLIC_ORIGIN||location.origin)+location.pathname+location.search;
   const head=card.querySelector('.publicHead');
@@ -218,11 +228,11 @@ async function enhanceClient(card,isPreview){
     const rb=e.target.closest('[data-resp]');
     if(rb){const box=/^plan_/.test(rb.dataset.resp)?rb.closest('.jrX-plans'):rb.closest('.jrX-btns');box.innerHTML='<div class="muted" style="padding:10px 0">Sending…</div>';await respond(slug,rb.dataset.resp,'',box,isPreview)}
   });
-  if(!isPreview){
+  if(!isPreview&&!PV){
     const byKey=k=>({note:card.querySelector('.jrX-noteSec'),light:card.querySelector('.jrX-light'),essential:secBy(card,/Essential Information/i),key_moments:secBy(card,/Key Moments/i),timeline:secBy(card,/Photography Timeline/i)})[k];
     ['note','light','essential','key_moments','timeline'].forEach(k=>{if(isHidden(x,k)){const n=byKey(k);if(n)n.remove()}});
   }
-  if(isPreview)setupPreviewEdit(card,x);
+  if(isPreview||PV)setupPreviewEdit(card,x);
   if(!isPreview&&x.couple_name)document.title=x.couple_name+' · The Wedding Day';
 }
 function secBy(card,re){return [...card.querySelectorAll('.publicSection')].find(s=>re.test(s.querySelector('h2')?.textContent||''))}
@@ -247,22 +257,30 @@ function setupPreviewEdit(card,x){
   if(lm){const w=document.createElement('div');w.className='jrX-ed jrX-lmWrap';lm.replaceWith(w);w.appendChild(lm);
     const b=document.createElement('button');b.type='button';b.className='jrX-x';const paint=()=>{const off=hiddenList().includes('light_message');w.classList.toggle('jrX-off',off);b.textContent=off?'Show':'✕'};
     b.onclick=e=>{e.stopPropagation();setHidden('light_message',!hiddenList().includes('light_message'));paint()};w.prepend(b);paint();
-    editable(lm,v=>{const st=S();if(st)st.light_note=v;const t=document.getElementById('jrXLightNote');if(t){t.value=v;fire(t)}});}
+    editable(lm,v=>{const st=S();if(st)st.light_note=v;const t=D.getElementById('jrXLightNote');if(t){t.value=v;fire(t)}});}
   const note=card.querySelector('.jrX-note');
-  if(note){if(!clean(note.textContent))note.textContent='Write a personal note…';editable(note,v=>{if(v==='Write a personal note…')return;const st=S();if(st)st.studio_note=v;const t=document.getElementById('jrXStudioNote');if(t){t.value=v;fire(t)}})}
-  const h1=card.querySelector('.publicHead h1');if(h1)editable(h1,v=>{const f=document.getElementById('f_couple_name');if(f){f.value=v;fire(f)}});
+  if(note){if(!clean(note.textContent))note.textContent='Write a personal note…';editable(note,v=>{if(v==='Write a personal note…')return;const st=S();if(st)st.studio_note=v;const t=D.getElementById('jrXStudioNote');if(t){t.value=v;fire(t)}})}
+  const h1=card.querySelector('.publicHead h1');if(h1)editable(h1,v=>{const f=D.getElementById('f_couple_name');if(f){f.value=v;fire(f)}});
   // essential info values
   let labelMap={};try{if(typeof labels!=='undefined')Object.entries(labels).forEach(([k,l])=>labelMap[l.toLowerCase()]=k)}catch(e){}
-  (sections.essential?.querySelectorAll('.infoItem')||[]).forEach(it=>{const k=labelMap[(it.querySelector('small')?.textContent||'').toLowerCase()];const v=it.querySelector('div');if(k&&v)editable(v,val=>{const f=document.getElementById('f_'+k);if(f){f.value=val;fire(f)}})});
+  (sections.essential?.querySelectorAll('.infoItem')||[]).forEach(it=>{const k=labelMap[(it.querySelector('small')?.textContent||'').toLowerCase()];const v=it.querySelector('div');if(k&&v)editable(v,val=>{const f=D.getElementById('f_'+k);if(f){f.value=val;fire(f)}})});
   // key moments: each line maps to a non-empty line of the editor box
   const kmLis=[...(sections.key_moments?.querySelectorAll('li')||[])];
-  kmLis.forEach((li,i)=>editable(li,val=>{const ta=document.getElementById('requests');if(!ta)return;const lines=ta.value.split('\n').filter(l=>l.trim());lines[i]=val;ta.value=lines.filter(l=>l.trim()).join('\n');fire(ta)}));
+  kmLis.forEach((li,i)=>editable(li,val=>{const ta=D.getElementById('requests');if(!ta)return;const lines=ta.value.split('\n').filter(l=>l.trim());lines[i]=val;ta.value=lines.filter(l=>l.trim()).join('\n');fire(ta)}));
   // timeline rows map 1:1 to editor rows
-  const edRows=[...document.querySelectorAll('#rows .timelineRow')];
+  const edRows=[...D.querySelectorAll('#rows .timelineRow')];
   [...(sections.timeline?.querySelectorAll('.publicRow')||[])].forEach((r,i)=>{const er=edRows[i];if(!er)return;
     const t=r.querySelector('.publicTime'),it=r.querySelector('.jrEventTitle')||r.querySelector('.publicItem');
     if(t)editable(t,val=>{const inp=er.querySelector('input');if(inp){inp.value=val;fire(inp)}});
     if(it)editable(it,val=>{const ta=er.querySelector('textarea');if(ta){const rest=ta.value.split(/\r?\n/).slice(1);ta.value=[val,...rest].join('\n');fire(ta)}});});
+  // light plans: title, line and rows are editable
+  card.querySelectorAll('.jrX-plan[data-pk]').forEach(pc=>{const k=pc.dataset.pk;const P=()=>S()?.client_view?.plans?.[k];
+    const d=pc.querySelector('details');if(d)d.open=true;
+    const t=pc.querySelector('.jrX-ptt');if(t)editable(t,v=>{const p=P();if(p)p.title=v});
+    const b=pc.querySelector('.jrX-pb');if(b)editable(b,v=>{const p=P();if(p)p.blurb=v});
+    pc.querySelectorAll('.jrX-pr [data-i]').forEach(r=>{const i=+r.dataset.i;const tm=r.querySelector('span'),it=r.querySelector('em');
+      if(tm)editable(tm,v=>{const p=P();if(p&&p.rows[i])p.rows[i].time=v});
+      if(it)editable(it,v=>{const p=P();if(p&&p.rows[i])p.rows[i].item=v});});});
 }
 function editable(el,onSave){el.contentEditable='true';el.spellcheck=true;el.classList.add('jrX-edit');
   el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&el.tagName!=='P'){e.preventDefault();el.blur()}});
@@ -402,11 +420,11 @@ function plansBlock(x,isPreview){
   if(!plansOn(x))return '';
   const P=x.client_view.plans,st=String(x.client_status||'');
   const chosen=/^plan_[ABC]$/.test(st)?st.slice(5):null;
-  if(chosen&&!isPreview&&P[chosen])return '<div class="jrX-plans"><div class="jrX-done">You chose <b>'+chosen+' · '+E(P[chosen].title)+'</b>. We\'ll update your timeline here and let you know. Want to change it? Just reply to our email.</div></div>';
+  if(chosen&&!isPreview&&!PV&&P[chosen])return '<div class="jrX-plans"><div class="jrX-done">You chose <b>'+chosen+' · '+E(P[chosen].title)+'</b>. We\'ll update your timeline here and let you know. Want to change it? Just reply to our email.</div></div>';
   const cards=PK.filter(k=>P[k]&&P[k].on!==false&&(P[k].rows||[]).length).map(k=>{const p=P[k];
-    return '<div class="jrX-plan'+(k==='A'?' rec':'')+'">'+(k==='A'?'<span class="jrX-tag">Our recommendation</span>':'')+
-      '<div class="jrX-pt"><b>'+k+'</b> '+E(p.title||'')+'</div>'+(p.blurb?'<p class="jrX-pb">'+E(p.blurb)+'</p>':'')+
-      '<details><summary>View timeline</summary><div class="jrX-pr">'+(p.rows||[]).map(r=>'<div><span>'+E(r.time)+'</span>'+E(String(r.item||'').split('\n')[0])+'</div>').join('')+'</div></details>'+
+    return '<div class="jrX-plan'+(k==='A'?' rec':'')+'" data-pk="'+k+'">'+(k==='A'?'<span class="jrX-tag">Our recommendation</span>':'')+
+      '<div class="jrX-pt"><b>'+k+'</b> <span class="jrX-ptt">'+E(p.title||'')+'</span></div>'+(p.blurb?'<p class="jrX-pb">'+E(p.blurb)+'</p>':'')+
+      '<details><summary>View timeline</summary><div class="jrX-pr">'+(p.rows||[]).map((r,i)=>'<div data-i="'+i+'"><span>'+E(r.time)+'</span><em>'+E(String(r.item||'').split('\n')[0])+'</em></div>').join('')+'</div></details>'+
       '<div class="jrX-btns" style="margin-top:12px"><button class="jrX-btn'+(k==='A'?'':' o')+'" data-resp="plan_'+k+'">Choose '+k+'</button></div></div>'}).join('');
   return '<div class="jrX-plans"><div class="eyebrow" style="margin:22px 0 10px">Choose your plan</div>'+cards+'</div>';
 }
@@ -475,6 +493,34 @@ function setupPlansEditor(){
       const st=S();const full={};(st.timeline||[]).forEach(r=>{const f=String(r.item||'').split('\n')[0].trim();if(f&&!full[f])full[f]=r.item});st.timeline=src.rows.map(r=>({time:r.time,item:full[String(r.item||'').trim()]||r.item}));if(typeof renderEditor==='function')renderEditor();toast('Plan '+k+' aplicado · dale Save Online')}});
   renderPlansEditor(box);
 }
+
+
+/* ---------- Preview = the real couple page, editable in place ---------- */
+function openLivePreview(){
+  if(typeof sync==='function'){try{sync()}catch(e){}}
+  const st=S();if(!st)return;
+  const m=document.createElement('div');m.className='jrLP';
+  const plansChecked=!!(st.client_view&&st.client_view.plans&&st.client_view.plans.enabled);
+  m.innerHTML='<div class="jrLP-bar"><div class="jrLP-t"></div>'+
+    (hasCol('client_view')?'<label class="jrLP-ck"><input type="checkbox" id="jrLPPlans"'+(plansChecked?' checked':'')+'> Planes A·B·C</label>':'')+
+    '<button type="button" data-lp="reload" title="Actualizar">↻</button><button type="button" data-lp="save" class="dark">Guardar</button><button type="button" data-lp="close">Cerrar</button></div>'+'<div class="jrLP-hint">Así lo ve la pareja · toca cualquier texto para editarlo · <b>Guardar</b> lo publica</div>'+
+    '<iframe class="jrLP-f" src="/?timeline='+encodeURIComponent(st.public_slug||'draft')+'&jrpreview=1&t='+Date.now()+'"></iframe>';
+  document.body.appendChild(m);document.body.style.overflow='hidden';
+  const f=m.querySelector('iframe');const reload=()=>{const w=f.contentWindow;if(w)w.location.reload()};
+  const pc=m.querySelector('#jrLPPlans');
+  if(pc)pc.onchange=async()=>{const on=D.getElementById('jrPOn');if(on){on.checked=pc.checked;on.dispatchEvent(new Event('change',{bubbles:true}))}await new Promise(r=>setTimeout(r,1500));reload()};
+  m.addEventListener('click',async e=>{const b=e.target.closest('[data-lp]');if(!b)return;const k=b.dataset.lp;
+    if(k==='reload'){reload();return}
+    if(k==='save'){try{const a=f.contentDocument&&f.contentDocument.activeElement;if(a&&a.blur)a.blur()}catch(_){}
+      const oa=window.alert;window.alert=()=>{};try{await window.save();toast('Guardado ✓ · la pareja ya lo ve')}finally{window.alert=oa}return}
+    if(k==='close'){try{const a=f.contentDocument&&f.contentDocument.activeElement;if(a&&a.blur)a.blur()}catch(_){}
+      m.remove();document.body.style.overflow='';const pb=document.getElementById('jrPlans');if(pb)renderPlansEditor(pb);
+      if(typeof renderEditor==='function'){try{renderEditor()}catch(_){}}
+      const sn=document.getElementById('jrXStudioNote'),ln=document.getElementById('jrXLightNote');if(sn)sn.value=st.studio_note||'';if(ln)ln.value=st.light_note||'';}
+  });
+}
+if(!PV)window.JRPreviewDraft=openLivePreview;
+if(!PV){window.JRState=()=>{try{return state}catch(e){return null}};window.JRAll=()=>{try{return all}catch(e){return []}}}
 
 /* ---------- dashboard: response status ---------- */
 function decorateDashboard(){
