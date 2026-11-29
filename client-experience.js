@@ -99,6 +99,12 @@ const css=`
 .jrX-editHint{position:sticky;top:0;z-index:5;background:#f8efe2;color:#7a5a2e;font:13px/1.45 -apple-system,Arial,sans-serif;padding:10px 16px}
 .jrX-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#191816;color:#fff;padding:11px 18px;border-radius:999px;font:13px -apple-system,Arial,sans-serif;z-index:300}
 .jrX-plans{margin-top:8px}
+.jrX-plansGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.jrX-plan.sm{padding:12px;margin-top:0;border-radius:12px}.jrX-plan.sm .jrX-pt{font-size:17px}.jrX-plan.sm .jrX-pb{font-size:12.5px;line-height:1.45}
+.jrX-plan.sm details{font-size:12px}.jrX-plan.sm .jrX-pr span{min-width:58px}
+.jrX-rec{display:inline-block;font:600 8.5px -apple-system,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;font-style:normal;background:#191816;color:#fff;padding:3px 7px;border-radius:999px;vertical-align:3px}
+.jrX-sbtn{margin-top:10px;width:100%;min-height:36px;border-radius:999px;border:1px solid #191816;background:#fff;color:#191816;font:600 11px -apple-system,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+@media(max-width:420px){.jrX-plansGrid{grid-template-columns:1fr}}
 .jrX-plan{position:relative;border:1px solid #ded8cf;border-radius:14px;padding:16px;margin-top:10px;background:#fff}
 .jrX-plan.rec{border-color:#191816}
 .jrX-tag{position:absolute;top:-9px;left:14px;background:#191816;color:#fff;font:600 9.5px -apple-system,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
@@ -142,7 +148,7 @@ function lightBar(L){
 }
 function clientLightCopy(L,x){
   if(L.reason!=='ok')return '';
-  if(plansOn(x))return '<p class="jrX-msg">Your ceremony ends close to sunset, so we prepared three simple plans. Choose the one that feels right for you.</p>';
+  if(plansOn(x))return '<p class="jrX-msg">Your ceremony ends close to sunset. You\'ll find a short note about your light right below your timeline.</p>';
   if(isHidden(x,'light_message')&&!x.__preview)return '';
   const custom=cleanML(x.light_note);
   if(L.status==='ok'&&custom)return '<p class="jrX-msg jrX-lm">'+E(custom)+'</p>';
@@ -178,7 +184,7 @@ async function respond(slug,status,comment,box,isPreview){
   try{
     const r=await fetch(API.replace(/\/wedding_timelines$/,'')+'/rpc/respond_timeline',{method:'POST',headers:{...headers(),'Content-Type':'application/json'},body:JSON.stringify({p_slug:slug,p_status:status,p_comment:comment||null})});
     if(!r.ok)throw new Error('rpc');
-    const msg={accepted:'Thank you! Your timeline is confirmed. Jonhy & Rose have been notified.',changes_requested:'Got it! We received your note and will update your timeline soon.',light_accepted:'Wonderful! We\'ll adjust your timeline and share the update on this same link.',light_discuss:'Of course. We\'ll reach out to talk it through.',plan_A:'Plan A it is! We\'ll update your timeline and let you know.',plan_B:'Plan B it is! We\'ll confirm the time with your venue and update your timeline.',plan_C:'Got it, we\'ll keep your current timeline.'}[status];
+    const msg={accepted:'Thank you! Your timeline is confirmed. Jonhy & Rose have been notified.',changes_requested:'Got it! We received your note and will update your timeline soon.',light_accepted:'Wonderful! We\'ll adjust your timeline and share the update on this same link.',light_discuss:'Of course. We\'ll reach out to talk it through.',plan_A:'Plan A it is! We\'ll update your timeline and let you know.',plan_B:'Plan B it is! We\'ll confirm the time with your venue and update your timeline.',plan_C:'Perfect, we\'ll keep your current timeline. Photos after sunset will use flash.'}[status];
     box.innerHTML='<div class="jrX-done">'+E(msg)+'</div>';
   }catch(e){
     const body=(status==='accepted'?'Hi Jonhy & Rose! Our timeline looks perfect.':status==='light_accepted'?'Hi Jonhy & Rose! Your light suggestion sounds good to us.':'Hi Jonhy & Rose! About our timeline:')+(comment?'\n\n'+comment:'')+'\n\n'+location.href;
@@ -211,9 +217,10 @@ async function enhanceClient(card,isPreview){
   if(L.reason==='ok'){
     oldLight.forEach(n=>n.remove());
     card.classList.add('jrX-has-light');
-    const html='<section class="publicSection jrX-light jrPublicLight"><h2>Your wedding light</h2><p class="jrX-msg" style="margin-top:0">Where your ceremony sits in the light on '+E(x.wedding_date)+'.</p>'+lightBar(L)+clientLightCopy(L,x)+plansBlock(x,isPreview)+'<div class="muted" style="margin-top:12px;font-size:11px">Planning reference · calculated for your venue. Clouds, buildings and terrain can change the light on the day.</div></section>';
+    const html='<section class="publicSection jrX-light jrPublicLight"><h2>Your wedding light</h2><p class="jrX-msg" style="margin-top:0">Where your ceremony sits in the light on '+E(x.wedding_date)+'.</p>'+lightBar(L)+clientLightCopy(L,x)+'<div class="muted" style="margin-top:12px;font-size:11px">Planning reference · calculated for your venue. Clouds, buildings and terrain can change the light on the day.</div></section>';
     if(essential)essential.insertAdjacentHTML('beforebegin',html);else card.insertAdjacentHTML('beforeend',html);
   }
+  if(plansOn(x)){const tl=secBy(card,/Photography Timeline/i),ph=plansBlock(x,isPreview,L);if(tl)tl.insertAdjacentHTML('afterend',ph);else card.insertAdjacentHTML('beforeend',ph)}
   card.insertAdjacentHTML('beforeend',respondBlock(isPreview?null:x)+(isPreview?'':shareBlock(url,x.couple_name)));
   card.addEventListener('click',async e=>{
     const sh=e.target.closest('[data-share]');
@@ -273,6 +280,7 @@ function setupPreviewEdit(card,x){
     const t=r.querySelector('.publicTime'),it=r.querySelector('.jrEventTitle')||r.querySelector('.publicItem');
     if(t)editable(t,val=>{const inp=er.querySelector('input');if(inp){inp.value=val;fire(inp)}});
     if(it)editable(it,val=>{const ta=er.querySelector('textarea');if(ta){const rest=ta.value.split(/\r?\n/).slice(1);ta.value=[val,...rest].join('\n');fire(ta)}});});
+  const pn=card.querySelector('.jrX-pnote');if(pn)editable(pn,v=>{const P=S()?.client_view?.plans;if(P)P.note=v});
   // light plans: title, line and rows are editable
   card.querySelectorAll('.jrX-plan[data-pk]').forEach(pc=>{const k=pc.dataset.pk;const P=()=>S()?.client_view?.plans?.[k];
     const d=pc.querySelector('details');if(d)d.open=true;
@@ -416,17 +424,26 @@ async function openSend(){
 /* ---------- Light plans A · B · C ---------- */
 const PK=['A','B','C'];
 function plansOn(x){const p=x&&x.client_view&&x.client_view.plans;return !!(p&&p.enabled&&PK.some(k=>p[k]&&p[k].on!==false&&(p[k].rows||[]).length))}
-function plansBlock(x,isPreview){
+function plansBlock(x,isPreview,L){
   if(!plansOn(x))return '';
   const P=x.client_view.plans,st=String(x.client_status||'');
   const chosen=/^plan_[ABC]$/.test(st)?st.slice(5):null;
-  if(chosen&&!isPreview&&!PV&&P[chosen])return '<div class="jrX-plans"><div class="jrX-done">You chose <b>'+chosen+' · '+E(P[chosen].title)+'</b>. We\'ll update your timeline here and let you know. Want to change it? Just reply to our email.</div></div>';
-  const cards=PK.filter(k=>P[k]&&P[k].on!==false&&(P[k].rows||[]).length).map(k=>{const p=P[k];
-    return '<div class="jrX-plan'+(k==='A'?' rec':'')+'" data-pk="'+k+'">'+(k==='A'?'<span class="jrX-tag">Our recommendation</span>':'')+
-      '<div class="jrX-pt"><b>'+k+'</b> <span class="jrX-ptt">'+E(p.title||'')+'</span></div>'+(p.blurb?'<p class="jrX-pb">'+E(p.blurb)+'</p>':'')+
-      '<details><summary>View timeline</summary><div class="jrX-pr">'+(p.rows||[]).map((r,i)=>'<div data-i="'+i+'"><span>'+E(r.time)+'</span><em>'+E(String(r.item||'').split('\n')[0])+'</em></div>').join('')+'</div></details>'+
-      '<div class="jrX-btns" style="margin-top:12px"><button class="jrX-btn'+(k==='A'?'':' o')+'" data-resp="plan_'+k+'">Choose '+k+'</button></div></div>'}).join('');
-  return '<div class="jrX-plans"><div class="eyebrow" style="margin:22px 0 10px">Choose your plan</div>'+cards+'</div>';
+  const left=L&&L.reason==='ok'?Math.max(0,L.left):null;
+  const auto='This is your official timeline. It\'s a little tight on natural light'+(left!=null?': the sun sets at '+fmtMin(L.sunset)+', about '+left+' minutes after your ceremony':'')+'. If you\'d like more daylight photos, here are two alternatives.';
+  const note=cleanML(P.note)||auto;
+  let body;
+  if(chosen&&!isPreview&&!PV&&P[chosen]){
+    body=chosen==='C'?'<div class="jrX-done">You\'re keeping your current timeline ✓. Photos after sunset will use flash.</div>'
+      :'<div class="jrX-done">You chose <b>'+chosen+' · '+E(P[chosen].title)+'</b>. We\'ll update your timeline here and let you know.</div>';
+  }else{
+    const cards=['A','B'].filter(k=>P[k]&&P[k].on!==false&&(P[k].rows||[]).length).map(k=>{const p=P[k];
+      return '<div class="jrX-plan sm" data-pk="'+k+'">'+
+        '<div class="jrX-pt"><b>'+k+'</b> <span class="jrX-ptt">'+E(p.title||'')+'</span>'+(k==='A'?' <i class="jrX-rec">Recommended</i>':'')+'</div>'+(p.blurb?'<p class="jrX-pb">'+E(p.blurb)+'</p>':'')+
+        '<details><summary>View this timeline</summary><div class="jrX-pr">'+(p.rows||[]).map((r,i)=>'<div data-i="'+i+'"><span>'+E(r.time)+'</span><em>'+E(String(r.item||'').split('\n')[0])+'</em></div>').join('')+'</div></details>'+
+        '<button class="jrX-sbtn" data-resp="plan_'+k+'">I\'d prefer '+k+'</button></div>'}).join('');
+    body='<div class="jrX-plansGrid">'+cards+'</div><div class="jrX-btns" style="margin-top:16px"><button class="jrX-btn" data-resp="plan_C">Keep my current timeline</button></div>';
+  }
+  return '<section class="publicSection jrX-plansSec"><h2>A note about your light</h2><p class="jrX-msg jrX-pnote" style="margin-top:0">'+E(note)+'</p><div class="jrX-plans">'+body+'</div></section>';
 }
 const fmtT=m=>{if(m==null)return '';m=((m%1440)+1440)%1440;let h=Math.floor(m/60),mi=m%60;const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(mi).padStart(2,'0')+' '+ap};
 function genPlans(rowsIn,L){
