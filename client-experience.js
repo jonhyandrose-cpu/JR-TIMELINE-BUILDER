@@ -363,6 +363,7 @@ async function openSend(){
   const payEl=m.querySelector('#jrXPay'),payLbl=m.querySelector('#jrXPayLabel'),payOn=m.querySelector('#jrXPayOn'),payBox=m.querySelector('#jrXPayBox');const payUrl=()=>payOn.checked?clean(payEl.value):'';const payTxt=()=>payUrl()?'\n\n'+(clean(payLbl.value)||'Make a payment')+': '+payUrl():'';
   const upd=()=>{const plain=bod.value+'\n\nView your timeline: '+url+payTxt();m.querySelector('[data-x="wa"]').href='https://wa.me/?text='+encodeURIComponent(plain);m.querySelector('[data-x="mail"]').href='mailto:?subject='+encodeURIComponent(subj.value)+'&body='+encodeURIComponent(plain)};
   subj.oninput=upd;bod.oninput=upd;payEl.oninput=upd;payLbl.oninput=upd;payOn.onchange=()=>{payBox.style.display=payOn.checked?'block':'none';upd();if(payOn.checked)payEl.focus()};
+  {const pre=clean(S()?.client_view?.pay_url||'');if(pre&&!(S()?.client_view?.paid)){payEl.value=pre;payOn.checked=true;payBox.style.display='block'}}
   m.querySelectorAll('.jrX-tabs button').forEach(b=>b.onclick=()=>setT(b.dataset.t));
   m.addEventListener('click',async e=>{
     if(e.target===m){m.remove();return}
