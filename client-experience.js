@@ -7,6 +7,7 @@ const STUDIO_EMAIL='jonhyandrose@gmail.com';
 const $=s=>document.querySelector(s);
 const E=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean=v=>String(v||'').replace(/\s+/g,' ').trim();
+const cleanML=v=>String(v||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/[ \t\u00a0]+/g,' ').trim()).join('\n').replace(/\n{3,}/g,'\n\n').trim();
 const S=()=>{try{return typeof state!=='undefined'?state:null}catch(e){return null}};
 const ALL=()=>{try{return typeof all!=='undefined'&&Array.isArray(all)?all:[]}catch(e){return []}};
 
@@ -58,8 +59,8 @@ const css=`
 .jrX-stats div{border:1px solid #ded8cf;border-radius:12px;padding:12px 10px;text-align:center;background:#fff}
 .jrX-stats b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:24px;line-height:1.1}
 .jrX-stats span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#9a8068}
-.jrX-msg{margin-top:16px;font-size:15px;line-height:1.6;color:#3a3631}
-.jrX-note{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:21px;line-height:1.45;color:#3a3631}
+.jrX-msg{margin-top:16px;font-size:15px;line-height:1.6;color:#3a3631;white-space:pre-line}
+.jrX-note{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:21px;line-height:1.45;color:#3a3631;white-space:pre-line}
 .jrX-sign{font-family:'Cormorant Garamond',Georgia,serif;font-size:18px;color:#5a524a;margin-top:10px}
 .jrX-alert{margin-top:16px;border:1px solid #e7d3bf;background:#fbf4ec;border-radius:14px;padding:16px}
 .jrX-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
@@ -120,10 +121,10 @@ function lightBar(L){
 function clientLightCopy(L,x){
   if(L.reason!=='ok')return '';
   if(isHidden(x,'light_message')&&!x.__preview)return '';
-  const custom=clean(x.light_note);
+  const custom=cleanML(x.light_note);
   if(L.status==='ok'&&custom)return '<p class="jrX-msg jrX-lm">'+E(custom)+'</p>';
   if(L.status==='ok')return '<p class="jrX-msg jrX-lm">Your day is beautifully timed with the light. Your ceremony ends at '+fmtMin(L.cerEnd)+', leaving about '+L.left+' minutes of natural light before sunset at '+fmtMin(L.sunset)+(L.firstLook?', and your first look gives us time for portraits earlier in the day':'')+'.</p>';
-  const note=clean(x.light_note)||'Your ceremony ends at '+fmtMin(L.cerEnd)+' and the sun sets at '+fmtMin(L.sunset)+', which leaves about '+Math.max(0,L.left)+' minutes of natural light for '+(L.firstLook?'your family photos and sunset portraits':'your family, wedding party and couple portraits')+'. We\'d love to talk about '+(L.firstLook?'a little more time after the ceremony':'a first look or an earlier ceremony')+' so every photo glows.';
+  const note=cleanML(x.light_note)||'Your ceremony ends at '+fmtMin(L.cerEnd)+' and the sun sets at '+fmtMin(L.sunset)+', which leaves about '+Math.max(0,L.left)+' minutes of natural light for '+(L.firstLook?'your family photos and sunset portraits':'your family, wedding party and couple portraits')+'. We\'d love to talk about '+(L.firstLook?'a little more time after the ceremony':'a first look or an earlier ceremony')+' so every photo glows.';
   return '<div class="jrX-alert"><div class="eyebrow" style="margin-bottom:8px">A note about your light</div><p class="jrX-msg jrX-lm" style="margin:0">'+E(note)+'</p><div class="jrX-btns" data-jrx-light><button class="jrX-btn" data-resp="light_accepted">Sounds good</button></div><p class="jrX-msg" style="font-size:14px;color:#756f68;margin-top:12px">Prefer another option? Just reply to our email and we\'ll update this same link.</p></div>';
 }
 
@@ -251,7 +252,7 @@ function setupPreviewEdit(card,x){
 }
 function editable(el,onSave){el.contentEditable='true';el.spellcheck=true;el.classList.add('jrX-edit');
   el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&el.tagName!=='P'){e.preventDefault();el.blur()}});
-  el.addEventListener('blur',()=>{const v=clean(el.innerText);onSave(v)});}
+  el.addEventListener('blur',()=>{const v=el.tagName==='P'?cleanML(el.innerText):clean(el.innerText);onSave(v)});}
 
 /* ---------- editor: light check + notes + Send to couple ---------- */
 let editorTimer=null,lastLight=null;
@@ -363,6 +364,7 @@ async function openSend(){
   const payEl=m.querySelector('#jrXPay'),payLbl=m.querySelector('#jrXPayLabel'),payOn=m.querySelector('#jrXPayOn'),payBox=m.querySelector('#jrXPayBox');const payUrl=()=>payOn.checked?clean(payEl.value):'';const payTxt=()=>payUrl()?'\n\n'+(clean(payLbl.value)||'Make a payment')+': '+payUrl():'';
   const upd=()=>{const plain=bod.value+'\n\nView your timeline: '+url+payTxt();m.querySelector('[data-x="wa"]').href='https://wa.me/?text='+encodeURIComponent(plain);m.querySelector('[data-x="mail"]').href='mailto:?subject='+encodeURIComponent(subj.value)+'&body='+encodeURIComponent(plain)};
   subj.oninput=upd;bod.oninput=upd;payEl.oninput=upd;payLbl.oninput=upd;payOn.onchange=()=>{payBox.style.display=payOn.checked?'block':'none';upd();if(payOn.checked)payEl.focus()};
+  {const pre=clean(S()?.client_view?.pay_url||'');if(pre&&!(S()?.client_view?.paid)){payEl.value=pre;payOn.checked=true;payBox.style.display='block'}}
   m.querySelectorAll('.jrX-tabs button').forEach(b=>b.onclick=()=>setT(b.dataset.t));
   m.addEventListener('click',async e=>{
     if(e.target===m){m.remove();return}
