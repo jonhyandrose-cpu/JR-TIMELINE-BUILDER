@@ -30,6 +30,7 @@ const CSS=`
 .qQ input,.qQ textarea,.qQ select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
 .qQ .hint{font-size:12px;color:var(--muted);margin:-2px 0 6px}
 .qBar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--paper) 30%);padding:18px 0 calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px}
+ul.incl{margin:8px 0 0;padding-left:18px;color:#3c3934;font-size:15px}ul.incl li{margin:4px 0}
 .ptSaved{font-size:12px;color:var(--muted);text-align:center}
 .sigPair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .sigPair .sigbox+.sigbox{margin-top:0}
@@ -86,6 +87,10 @@ function bal(){return P.balance_usd!=null?Math.max(0,Number(P.balance_usd)):Math
 function paidSum(){return (P.payments||[]).reduce((a,p)=>a+Number(p.amount_usd||0),0)}
 function qDone(){return !!(P.questionnaire&&P.questionnaire.submitted_at)}
 function signed(){return !!P.signed_name}
+function isS(){return P.kind==='session'}
+function incl(){const l=String(P.package_details||'').split('\n').map(x=>x.replace(/^[-•·]\s*/,'').trim()).filter(Boolean);return l.length?'<ul class="incl">'+l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}
+function inclCard(){const h=incl();return h?'<div class="card" style="margin-top:14px"><div class="num" style="margin-bottom:2px">What\'s included</div><b style="font-family:\'Cormorant Garamond\',serif;font-weight:400;font-size:26px">'+esc(P.package_name||'')+'</b>'+h+'</div>':''}
+function dueDate(){return isS()?wd():addDays(wd(),-30)}
 function onFile(){return !signed()&&!!P.contract_url}
 function qImported(){const a=(P.questionnaire&&P.questionnaire.answers)||{};return qDone()&&!Object.keys(a).some(k=>/^q\d+$/.test(k))}
 let editQ=false;
@@ -93,11 +98,11 @@ let editQ=false;
 // ---------- Calendario ----------
 function events(){
   const d=wd(),pk=P.package_name||'',venue=P.venue||'';
-  const ev=[{id:'wed',title:'Our wedding · Jonhy & Rose Photography',start:d,end:addDays(d,1),loc:venue,
-    det:'Photography by Jonhy & Rose Photography Studio\nCollection: '+pk+'\nYour portal: '+portalUrl(),alarm:-7,label:'Your wedding day',sub:dfmt(d)+(venue?' · '+venue:'')}];
-  if(bal()>0){const due=addDays(d,-30);ev.push({id:'pay',title:'Wedding photography balance due · Jonhy & Rose',start:due,end:addDays(due,1),loc:'',
+  const ev=[{id:'wed',title:isS()?'Photo session · Jonhy & Rose Photography':'Our wedding · Jonhy & Rose Photography',start:d,end:addDays(d,1),loc:venue,
+    det:'Photography by Jonhy & Rose Photography Studio\n'+(isS()?'Session: ':'Collection: ')+pk+(P.session_time?'\nTime: '+P.session_time:'')+'\nYour portal: '+portalUrl(),alarm:isS()?-1:-7,label:isS()?'Your session':'Your wedding day',sub:dfmt(d)+(P.session_time?' · '+P.session_time:'')+(venue?' · '+venue:'')}];
+  if(bal()>0&&!isS()){const due=addDays(d,-30);ev.push({id:'pay',title:'Wedding photography balance due · Jonhy & Rose',start:due,end:addDays(due,1),loc:'',
     det:'Remaining balance: '+usd(bal())+'\nPay securely from your portal: '+portalUrl('invoice'),alarm:-3,label:'Balance due',sub:dfmt(due)+' · '+usd(bal())})}
-  if(!qDone()){const qd=addDays(d,-90);ev.push({id:'q',title:'Wedding questionnaire for Jonhy & Rose',start:qd,end:addDays(qd,1),loc:'',
+  if(!qDone()&&!isS()){const qd=addDays(d,-90);ev.push({id:'q',title:'Wedding questionnaire for Jonhy & Rose',start:qd,end:addDays(qd,1),loc:'',
     det:'Fill out your wedding questionnaire so we can build your photography timeline: '+portalUrl('questionnaire'),alarm:-2,label:'Questionnaire',sub:'Recommended by '+dfmt(qd)})}
   return ev;
 }
@@ -123,26 +128,27 @@ function home(){
   const days=Math.ceil((wd()-new Date())/864e5);
   const due=addDays(wd(),-30),qd=addDays(wd(),-90);
   const invSt=bal()<=0?['Paid','ok']:['Balance '+usd(bal()).replace(' USD',''),'due'];
+  if(isS())return '<div class="ptMenu">'+item('invoice','$','Invoice',bal()>0?'Balance due by your session day':'Paid in full · thank you',invSt[0],invSt[1])+(P.contract_url||signed()?item('contract','§','Contract',signed()?'Signed':'Your agreement on file','On file','ok'):'')+'</div>'+inclCard()+'<div style="margin-top:14px">'+calCard()+'</div>';
   return '<div class="ptMenu">'+
     item('invoice','$','Invoice',bal()>0?'Balance due '+dfmt(due):'Paid in full · thank you',invSt[0],invSt[1])+
     item('contract','§','Contract',signed()?'Signed '+dfmt(new Date(P.signed_at)):onFile()?'Your agreement on file':'Read and sign your agreement',signed()?'Signed':onFile()?'On file':'To sign',signed()||onFile()?'ok':'due')+
     item('questionnaire','?','Questionnaire',qDone()?'Received '+dfmt(new Date(P.questionnaire.submitted_at))+' · you can update it':'Best around '+dfmt(qd),qDone()?'Received':'Pending',qDone()?'ok':'')+
     item('timeline','◷','Timeline',P.timeline_slug?'Your photography timeline':'We build it with your questionnaire',P.timeline_slug?'Ready':'Soon',P.timeline_slug?'ok':'')+
-  '</div><div style="margin-top:14px">'+calCard()+'</div>';
+  '</div>'+inclCard()+'<div style="margin-top:14px">'+calCard()+'</div>';
 }
 function invoice(){
   const pays=(P.payments||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  const due=addDays(wd(),-30);
-  return back()+'<div class="sec" style="margin-top:12px"><div class="num">Invoice</div><h2>Your collection</h2>'+
+  const due=dueDate();
+  return back()+'<div class="sec" style="margin-top:12px"><div class="num">Invoice</div><h2>'+(isS()?'Your session':'Your collection')+'</h2>'+
   '<div class="card inv"><div class="head"><span>Jonhy &amp; Rose Photography Studio</span></div>'+
   '<div class="row"><span>Billed to</span><span>'+esc(P.couple)+'</span></div>'+
-  '<div class="row"><span>Collection</span><span>'+esc(P.package_name)+'</span></div>'+
-  '<div class="row"><span>Wedding</span><span>'+dfmt(wd())+'</span></div>'+
-  '<div class="row"><span>Collection total</span><span>'+usd(P.total_usd)+'</span></div>'+
+  '<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:12px"><span>'+(isS()?'Session':'Collection')+'</span><span>'+esc(P.package_name)+'</span></div>'+incl()+'</div>'+
+  '<div class="row"><span>'+(isS()?'Session':'Wedding')+'</span><span>'+dfmt(wd())+(P.session_time?' · '+esc(P.session_time):'')+'</span></div>'+
+  '<div class="row"><span>'+(isS()?'Session total':'Collection total')+'</span><span>'+usd(P.total_usd)+'</span></div>'+
   pays.map(p=>'<div class="row"><span>Paid '+dfmt(pdate(p.date))+(p.method?' · '+esc(p.method):'')+'</span><span>−'+usd(p.amount_usd)+'</span></div>').join('')+
-  '<div class="big"><span>'+(bal()>0?'Balance due '+dfmt(due):'Paid in full')+'</span><b>'+usd(bal()).replace(' USD','')+'</b></div></div>'+
+  '<div class="big"><span>'+(bal()>0?(isS()?'Balance due by '+dfmt(due):'Balance due '+dfmt(due)):'Paid in full')+'</span><b>'+usd(bal()).replace(' USD','')+'</b></div></div>'+
   (bal()>0&&P.pay_url?'<a class="btn" style="margin-top:14px" href="'+esc(P.pay_url)+'" target="_blank" rel="noopener">Pay now · '+usd(bal())+'</a><div class="lock">🔒 Secure checkout by Stripe · card, Apple Pay, Google Pay</div><div class="alt">Prefer a bank transfer? <a href="https://wise.com/pay/me/jonathana1856" target="_blank" rel="noopener">Pay with Wise</a> and send us the receipt.</div>':'')+
-  (bal()>0?'<p style="color:var(--muted);font-size:14px;margin-top:16px">We\'ll send you a friendly reminder before the due date. You can pay any time before then.</p>'+calCard(['pay']):'')+
+  (bal()>0&&!isS()?'<p style="color:var(--muted);font-size:14px;margin-top:16px">We\'ll send you a friendly reminder before the due date. You can pay any time before then.</p>'+calCard(['pay']):'')+
   '</div>';
 }
 function contract(){
@@ -198,7 +204,7 @@ const JRPortal={
   start(p,api){P=p;API=api;css();
     $('cTitle').textContent=P.couple;
     const days=Math.ceil((wd()-new Date())/864e5);
-    $('cMeta').innerHTML=dfmt(wd())+(P.venue?'<br>'+esc(P.venue):'')+(days>0?'<div class="count">'+days+'</div><div class="cu">days to go</div>':'');
+    $('cMeta').innerHTML=dfmt(wd())+(P.session_time?' · '+esc(P.session_time):'')+(P.venue?'<br>'+esc(P.venue):'')+(days>0?'<div class="count">'+days+'</div><div class="cu">days to go</div>':'');
     $('loading').classList.add('hide');$('main').classList.add('hide');$('done').classList.add('hide');document.querySelector('main.wrap').style.display='none';
     let w=$('portal');if(!w){w=document.createElement('main');w.id='portal';w.className='pt';w.innerHTML='<div id="ptBody"></div><div class="sign"><div class="name">Looking forward to your day,</div><small>JONHY &amp; ROSE</small></div>';document.querySelector('main.wrap').after(w)}
     view=(location.hash||'#home').slice(1);render();
