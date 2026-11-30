@@ -199,7 +199,7 @@ details.ag[open] summary:after{content:"–"}
     <div class="sign"><p>Thank you for trusting us with your day.</p><div class="name">Looking forward to your day,</div><small>JONHY &amp; ROSE</small></div>
   </div>
 </main>
-<script src="/portal.js?v=1"></script>
+<script src="/portal.js?v=2"></script>
 <script>
 const RPC='https://eiivhnfalyhoyujwpzzq.supabase.co/rest/v1/rpc/',KEY='sb_publishable_Wr4xUrtN3XRhozHW-pwGPA_y3XlNECV',PAYLINK='https://buy.stripe.com/5kQ8wO9wWa2J3nJ2BM1Fe24';
 const $=id=>document.getElementById(id);
@@ -228,6 +228,7 @@ async function init(){
   try{B=await rpc('get_wedding_booking',{p_slug:sl})}catch(e){B=null}
   if(!B){$('loading').innerHTML='We could not find this booking.<br>Please message us and we\'ll send you a fresh link.';return}
   cover(B);
+  if(q.get('studio'))document.body.insertAdjacentHTML('afterbegin','<div style="position:sticky;top:0;z-index:50;background:#c9a77c;color:#191816;text-align:center;font-size:12px;letter-spacing:.08em;padding:7px 10px">VISTA DEL ESTUDIO · así lo ve la pareja</div>');
   if(B.status==='paid'||q.get('paid')){let P=B;try{P=Object.assign({},B,await rpc('get_wedding_portal',{p_slug:sl})||{})}catch(e){}B=P;JRPortal.start(P,PAPI);return}
   const ret=Number(B.retainer_usd||300),tot=Number(B.total_usd),wd=pdate(B.wedding_date),due=new Date(wd.getTime()-30*864e5);
   $('pName').textContent=B.package_name;
