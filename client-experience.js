@@ -325,6 +325,7 @@ function setupEditor(){
   (body.querySelector('.sectionTitle')||h1).insertAdjacentElement('beforebegin',check);
   const tb=document.querySelector('.top .toolbar');
   if(tb&&!tb.querySelector('[data-jrx-send]')){const b=document.createElement('button');b.type='button';b.dataset.jrxSend='1';b.className='primary';b.textContent='Send to couple';b.onclick=openSend;tb.appendChild(b)}
+  studioLinks(tb);
   if(hasCol('studio_note')){
     const kmTitle=[...body.querySelectorAll('.sectionTitle')].find(t=>/Key Moments/i.test(t.textContent));
     const wrap=document.createElement('div');
@@ -345,6 +346,20 @@ function setupEditor(){
   setTimeout(setupPlansEditor,0);
 }
 
+/* ---------- Atajos: portal de la pareja y su perfil en Finanzas ---------- */
+async function studioLinks(tb){
+  if(!tb||PV)return;const st=S();if(!st||!st.id)return;
+  let box=tb.querySelector('[data-jrx-links]');
+  if(box&&box.dataset.id===st.id)return;
+  if(!box){box=document.createElement('span');box.dataset.jrxLinks='1';box.style.cssText='display:inline-flex;gap:6px;flex-wrap:wrap';tb.appendChild(box)}
+  box.dataset.id=st.id;box.innerHTML='';
+  try{const r=await fetch(API.replace(/\/wedding_timelines$/,'')+'/rpc/jr_timeline_links',{method:'POST',headers:{...headers(),'Content-Type':'application/json'},body:JSON.stringify({p_id:st.id})});
+    const j=r.ok?await r.json():null;if(!j||box.dataset.id!==st.id)return;
+    const a=(href,txt)=>'<a href="'+href+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:8px 12px;border:1px solid #e3ddd3;border-radius:999px;font-size:13px;color:#191816;text-decoration:none;background:#fff">'+txt+'</a>';
+    box.innerHTML=(j.slug?a('https://weddings.jonhyandrosephotography.com/'+encodeURIComponent(j.slug)+'?studio=1','👁 Su portal'):'')+(j.wedding_id?a('https://the-studio-jr.vercel.app/finanzas?w='+encodeURIComponent(j.wedding_id),'💰 Perfil y finanzas'):'');
+  }catch(e){}
+}
+setInterval(()=>{const tb=document.querySelector('.top .toolbar');if(tb&&document.querySelector('.editorBody'))studioLinks(tb)},1500);
 /* ---------- Send to couple ---------- */
 const firstNames=c=>clean(c).split(/\s*(?:&|and|y|\+)\s*/i).map(s=>s.split(' ')[0]).filter(Boolean).join(' & ')||'there';
 function templates(d,L,url){
