@@ -410,6 +410,7 @@ async function openSend(){
   m.addEventListener('click',async e=>{
     if(e.target===m){m.remove();return}
     const a=e.target.closest('[data-x]');if(!a)return;const k=a.dataset.x;
+    if(k!=='close')markSent();
     if(k==='close'){m.remove();return}
     if(k==='text'){e.preventDefault();const t=bod.value+'\n\nView your timeline: '+url+payTxt();try{await navigator.clipboard.writeText(t);toast('Message copied')}catch(_){prompt('Copy:',t)}return}
     if(k==='email'){e.preventDefault();const html=emailHTML(d,bod.value,url,payUrl(),clean(payLbl.value)),plain=bod.value+'\n\nView your timeline: '+url+payTxt();
@@ -539,6 +540,23 @@ function openLivePreview(){
 if(!PV)window.JRPreviewDraft=openLivePreview;
 if(!PV){window.JRState=()=>{try{return state}catch(e){return null}};window.JRAll=()=>{try{return all}catch(e){return []}}}
 
+
+/* ---------- Borradores automáticos: marcar como enviado ---------- */
+async function markSent(){
+  const st=S();if(!st||!st.id)return;st.client_view=st.client_view&&typeof st.client_view==='object'?st.client_view:{};
+  if(st.client_view.sent_at)return;st.client_view.sent_at=new Date().toISOString();
+  try{await fetch(API+'?id=eq.'+st.id,{method:'PATCH',headers:{...headers(),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({client_view:st.client_view})});
+    const A=ALL().find(t=>t.id===st.id);if(A)A.client_view=st.client_view;const b=document.getElementById('jrAutoDraft');if(b)b.remove()}catch(e){}
+}
+function autoDraftBanner(){
+  const st=S(),body=document.querySelector('.editorBody');if(!st||!body||document.getElementById('jrAutoDraft'))return;
+  const ad=st.client_view&&st.client_view.auto_draft;if(!ad||st.client_view.sent_at)return;
+  const d=document.createElement('div');d.id='jrAutoDraft';d.className='jrX-done';d.style.cssText='margin:0 0 18px;background:#fbf4ec;color:#7a5a2e';
+  d.innerHTML='<b>Timeline base automático</b> · armado con su cuestionario de Studio Ninja'+(ad.at?' ('+new Date(ad.at).toLocaleDateString('es-MX',{day:'numeric',month:'short'})+')':'')+'. Revísalo y mándalo con <b>Send to couple</b>. Te lo recordaré cada día hasta que lo envíes. <button type="button" class="jrX-mini" id="jrMarkSent" style="margin-left:6px">Ya lo envié</button>';
+  const c=document.getElementById('jrXCheck');(c||body.firstChild).insertAdjacentElement('beforebegin',d);
+  d.querySelector('#jrMarkSent').onclick=()=>{markSent();toast('Marcado como enviado ✓')};
+}
+
 /* ---------- dashboard: response status ---------- */
 function decorateDashboard(){
   const A=ALL();if(!A.length)return;
@@ -546,7 +564,9 @@ function decorateDashboard(){
     if(card.dataset.jrx)return;const btn=card.querySelector('[onclick^="openTimeline"]');if(!btn)return;
     const id=(btn.getAttribute('onclick').match(/'([^']+)'/)||[])[1];const x=A.find(t=>t.id===id);if(!x)return;card.dataset.jrx='1';
     const map={accepted:['ok','Accepted ✓'],changes_requested:['warn','Changes requested'],light_accepted:['ok','Light plan ✓'],light_discuss:['warn','Wants to talk'],plan_A:['ok','Eligió A'],plan_B:['warn','Eligió B'],plan_C:['ok','Eligió C']};
-    let s=map[x.client_status];if(!s)return;
+    let s=map[x.client_status];
+    if(!s&&x.client_view&&x.client_view.auto_draft&&!x.client_view.sent_at)s=['warn','Borrador · por enviar'];
+    if(!s)return;
     if(x.client_responded_at&&x.updated_at&&new Date(x.updated_at)-new Date(x.client_responded_at)>60000)s=['warn',x.client_status==='accepted'?'Updated since accepted':'Updated since reply'];
     const c=card.querySelector('.couple');if(c)c.insertAdjacentHTML('beforeend','<span class="jrX-pill '+s[0]+'" title="'+E(x.client_comment||'')+'">'+s[1]+'</span>');
   });
@@ -568,7 +588,7 @@ if(typeof save==='function'&&!window.__jrxSave){
 /* ---------- observer ---------- */
 let busy=false;
 new MutationObserver(()=>{if(busy)return;busy=true;queueMicrotask(()=>{busy=false;
-  setupEditor();decorateDashboard();
+  setupEditor();decorateDashboard();autoDraftBanner();
   const draft=document.querySelector('.jrDraftOverlay .publicCard');if(draft)enhanceClient(draft,true);
   const pub=document.querySelector('#app .public .publicCard');if(pub&&pub.querySelector('.publicHead')&&!document.querySelector('.jrDraftOverlay'))enhanceClient(pub,false);
 })}).observe(document.documentElement,{childList:true,subtree:true});
