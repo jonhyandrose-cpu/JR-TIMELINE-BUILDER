@@ -72,9 +72,27 @@ details.ag[open] summary:after{content:"–"}
 .sign{text-align:center;padding:34px 0 0;color:var(--muted)}
 .sign .name{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:24px;color:var(--ink)}
 .sign small{display:block;margin-top:6px;font-size:11px;letter-spacing:.22em;color:var(--taupe)}
+.sigbox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.sigbox .who{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sigbox input{width:100%;margin-top:6px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:var(--ink)}
+.sigline{margin:14px 0 4px;min-height:64px;border-bottom:1px solid var(--ink);display:flex;align-items:flex-end;padding:0 4px 6px;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:38px;line-height:1;color:var(--ink)}
+.sigline:empty:before{content:"Your signature";color:#c9c2b7;font-size:28px}
+.sigmeta{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--taupe)}
+.sigbox+.sigbox{margin-top:12px}
+.sigPair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.sigPair .sigbox{margin-top:0!important;padding:16px}
+.sigPair .sigline{font-size:24px;min-height:50px}
+.sigPair .sigmeta{font-size:10px;letter-spacing:.1em}
+.sigblocks{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sigblocks .sigblock:first-child{grid-column:1/-1}.sigblocks .sigblock:not(:first-child) .sn{font-size:22px}
+@media(max-width:420px){.sigPair{grid-template-columns:1fr}}
+.signed{background:#f3f7f1;border:1px solid #cfe0c8;border-radius:14px;padding:14px 16px;font-size:14px;color:#2f4a2a;margin-top:12px}
+.sigblock{margin-top:26px;padding-top:16px;border-top:1px solid var(--ink)}
+.sigblock .sn{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:30px}
+.sigblock small{display:block;font-size:12px;color:var(--muted)}
 .msg{text-align:center;padding:60px 20px;color:var(--muted)}
 .hide{display:none!important}
-@media print{.cover,.sec:not(#agreeSec),.btn,.alt,.chk{display:none!important}details.ag{border:0}.agree-body{max-height:none;overflow:visible}}
+@media print{body.printPt *{visibility:hidden}body.printPt #ptAg,body.printPt #ptAg *{visibility:visible}body.printPt #ptAg{position:absolute;left:0;top:0;border:0}body.printPt .cover{display:none}body:not(.printPt) #portal,body:not(.printPt) .cover,body:not(.printPt) .sec:not(#agreeSec),body:not(.printPt) .btn,body:not(.printPt) .alt,body:not(.printPt) .chk,body:not(.printPt) #done,body:not(.printPt) .sign,body:not(.printPt) .pvNote,body:not(.printPt) .terms,body:not(.printPt) .num,body:not(.printPt) h2{display:none!important}body:not(.printPt) #main{display:block!important}details.ag{border:0}.agree-body{max-height:none;overflow:visible}}
 </style>
 </head>
 <body>
@@ -115,13 +133,14 @@ details.ag[open] summary:after{content:"–"}
           <li>Final photos and films are delivered within about 9 weeks.</li>
         </ul>
       </div>
-      <div class="pvNote" id="pvNote"><b>This is a preview of your agreement.</b> Read it whenever you like. Once you're happy with it, secure your date with the retainer. Right after, you'll receive this same agreement by email to sign digitally.</div>
+      <div class="pvNote" id="pvNote">Please take a moment to read your full agreement. You'll sign it right here at the end of this page, and a signed copy will be yours to keep.</div>
       <details class="ag" id="ag">
         <summary>Read the full agreement</summary>
         <div class="agree-body">
           <div class="agree-head" id="agHead"></div>
           <div id="agBody"></div>
           <p style="margin-top:18px">This agreement is valid exclusively for the wedding of <b class="agCouple"></b>.</p>
+          <div id="agSig"></div>
           <button class="btn light" type="button" onclick="printAg()" style="margin-top:10px">Save or print a copy</button>
         </div>
       </details>
@@ -139,10 +158,28 @@ details.ag[open] summary:after{content:"–"}
         <div class="two"><div><label>Wedding planner</label><input id="pl" placeholder="If you have one"></div><div><label>Ceremony time</label><input id="ct" placeholder="If you know it"></div></div>
         <div><label>Anything we should know?</label><textarea id="nt" rows="3"></textarea></div>
       </div>
-      <label class="chk"><input type="checkbox" id="tc"><span>We've read the agreement and accept it. We understand the <span class="retTxt"></span> retainer is non-refundable and applied to our total, and the remaining balance is due no later than 30 days before our wedding.</span></label>
-      <button class="btn" id="payb" disabled onclick="pay()">Pay <span class="retTxt"></span> retainer &amp; book</button>
-      <div class="lock">🔒 Secure checkout by Stripe · card, Apple Pay, Google Pay</div>
-      <div class="alt">Prefer a bank transfer? <a href="https://wise.com/pay/me/jonathana1856" target="_blank" rel="noopener">Pay with Wise</a> and reply to our message with the receipt.</div>
+    </section>
+
+    <section class="sec" id="signSec">
+      <div class="num" id="sNum">04 · Sign &amp; book</div>
+      <h2 id="sH">Your signature</h2>
+      <div id="sigArea"><p style="color:var(--muted);margin:-6px 0 16px;font-size:14px">Type your full name. That's your electronic signature on this agreement.</p>
+      <div class="sigbox">
+        <div class="who">Signed by</div>
+        <input id="sg1" autocomplete="name" placeholder="Full name">
+        <div class="sigline" id="sv1"></div>
+        <div class="sigmeta"><span>Client</span><span id="sd1"></span></div>
+      </div>
+      <div class="sigPair">
+        <div class="sigbox"><div class="who">Photographer</div><div class="sigline">Jonathan Adán Pérez</div><div class="sigmeta"><span>Jonhy &amp; Rose</span><span>Signed</span></div></div>
+        <div class="sigbox"><div class="who">Photographer</div><div class="sigline">Rosa Isela Bernal Acosta</div><div class="sigmeta"><span>Jonhy &amp; Rose</span><span>Signed</span></div></div>
+      </div>
+      </div>
+      <div class="signed hide" id="sgDone"></div>
+      <label class="chk"><input type="checkbox" id="tc"><span>We've read the full agreement and agree to it, and I accept that typing my name above is my electronic signature. We understand the <span class="retTxt"></span> retainer is non-refundable and applied to our total, and the remaining balance is due no later than 30 days before our wedding.</span></label>
+      <button class="btn" id="payb" disabled onclick="pay()"><span>Sign &amp; pay <span class="retTxt"></span> retainer</span></button>
+      <div class="lock" id="payLock">🔒 Secure checkout by Stripe · card, Apple Pay, Google Pay</div>
+      <div id="payAlt"></div>
     </section>
 
     <div class="sign"><div class="name">Looking forward to your day,</div><small>JONHY &amp; ROSE</small></div>
@@ -156,12 +193,13 @@ details.ag[open] summary:after{content:"–"}
     </div>
     <div class="card next" style="margin-top:12px">
       <div class="r"><div class="c ok">✓</div><div><b style="font-weight:500">Date secured</b><br><small style="color:var(--muted)">Your retainer has been received.</small></div></div>
-      <div class="r"><div class="c">2</div><div><b style="font-weight:500">Sign your agreement</b><br><small style="color:var(--muted)">The same agreement you just read is on its way to your email to sign with one tap.</small></div></div>
+      <div class="r"><div class="c ok">✓</div><div><b style="font-weight:500">Agreement signed</b><br><small style="color:var(--muted)" id="dSig">Your signed copy is always here, on this same page.</small><br><button class="btn light" type="button" onclick="printSigned()" style="margin-top:8px;width:auto;padding:9px 16px">Download your signed agreement</button></div></div>
       <div class="r"><div class="c">3</div><div><b style="font-weight:500">Your wedding questionnaire</b><br><small style="color:var(--muted)">A few months before the wedding, so we can build your photography timeline together.</small></div></div>
     </div>
     <div class="sign"><p>Thank you for trusting us with your day.</p><div class="name">Looking forward to your day,</div><small>JONHY &amp; ROSE</small></div>
   </div>
 </main>
+<script src="/portal.js?v=1"></script>
 <script>
 const RPC='https://eiivhnfalyhoyujwpzzq.supabase.co/rest/v1/rpc/',KEY='sb_publishable_Wr4xUrtN3XRhozHW-pwGPA_y3XlNECV',PAYLINK='https://buy.stripe.com/5kQ8wO9wWa2J3nJ2BM1Fe24';
 const $=id=>document.getElementById(id);
@@ -185,12 +223,12 @@ function cover(b){$('cTitle').textContent=b.couple;$('cMeta').innerHTML=dfmt(pda
 function showDone(b){if(b)cover(b);let s={};try{s=JSON.parse(localStorage.getItem('jrWedding')||'{}')}catch(e){}if(!b&&s.couple){$('cTitle').textContent=s.couple;$('cMeta').innerHTML=s.meta||''}$('dMeta').innerHTML=$('cMeta').innerHTML;$('loading').classList.add('hide');$('main').classList.add('hide');$('done').classList.remove('hide')}
 async function init(){
   const q=new URLSearchParams(location.search),sl=slug();
-  if(q.get('paid')&&(sl==='booked'||!sl)){showDone(null);return}
+  if(q.get('paid')&&(sl==='booked'||!sl)){let st={};try{st=JSON.parse(localStorage.getItem('jrWedding')||'{}')}catch(e){}if(st.slug){location.replace('/wedding/'+encodeURIComponent(st.slug)+'?paid=1');return}showDone(null);return}
   if(!sl||sl==='booked'){$('loading').textContent='This link is not complete. Please use the link we sent you.';return}
   try{B=await rpc('get_wedding_booking',{p_slug:sl})}catch(e){B=null}
   if(!B){$('loading').innerHTML='We could not find this booking.<br>Please message us and we\'ll send you a fresh link.';return}
   cover(B);
-  if(B.status==='paid'||q.get('paid')){showDone(B);return}
+  if(B.status==='paid'||q.get('paid')){let P=B;try{P=Object.assign({},B,await rpc('get_wedding_portal',{p_slug:sl})||{})}catch(e){}B=P;JRPortal.start(P,PAPI);return}
   const ret=Number(B.retainer_usd||300),tot=Number(B.total_usd),wd=pdate(B.wedding_date),due=new Date(wd.getTime()-30*864e5);
   $('pName').textContent=B.package_name;
   $('pList').innerHTML=String(B.package_details||'').split('\n').map(x=>x.replace(/^[-•·]\s*/,'').trim()).filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('');
@@ -201,21 +239,60 @@ async function init(){
   if(B.show_agreement===false){$('pvNote').classList.add('hide');$('ag').classList.add('hide')}else{renderAgreement(B);if((B.contract_edits||[]).length){$('pvNote').insertAdjacentHTML('beforeend',' Parts marked <span class="upd" style="padding:0 2px"></span> were updated at your request.')}}
   $('agHead').innerHTML='<b>Event date:</b> '+dfmt(wd)+'<br><b>Venue:</b> '+esc(B.venue||'To be confirmed')+'<br><b>Client:</b> '+esc(B.couple)+'<br><b>Collection:</b> '+esc(B.package_name)+' · '+usd(tot)+'<br><b>Vendor:</b> Jonhy &amp; Rose Photography Studio';
   const c=B.client||{};if(c.name1)$('n1').value=c.name1;if(c.name2)$('n2').value=c.name2;if(c.email)$('em').value=c.email;
-  tcText();
+  tcText();showSigned(B);payUI();
+  if(B.status==='details'&&(B.pay_choice==='clip'||B.pay_choice==='wise')){$('loading').classList.add('hide');$('main').classList.remove('hide');awaiting(B.pay_choice);return}
   $('loading').classList.add('hide');$('main').classList.remove('hide');
 }
-function tcText(){if(B&&B.show_agreement===false){const sp=document.querySelector('.chk span');sp.innerHTML='We accept the essentials above. We understand the $'+(B.retainer_usd||300)+' retainer is non-refundable and applied to our total, the remaining balance is due no later than 30 days before our wedding, and we\'ll receive the full agreement by email to sign digitally.'}}
-$('tc').onchange=e=>$('payb').disabled=!e.target.checked;
+function tcText(){if(B&&B.show_agreement===false){$('sigArea').classList.add('hide');$('sNum').textContent='04 · Book';$('sH').textContent='Secure your date';document.querySelector('.chk span').innerHTML='We accept the essentials above. We understand the $'+(B.retainer_usd||300)+' retainer is non-refundable and applied to our total, and the remaining balance is due no later than 30 days before our wedding. Our full agreement will be waiting in our portal to read and sign.'}}
+const today=()=>dfmt(new Date());
+function sigOk(){return $('sg1').value.trim().split(/\s+/).length>=2}
+function needSig(){return B&&B.show_agreement!==false&&!B.signed_name}
+function upd(){$('sv1').textContent=$('sg1').value.trim();$('sd1').textContent=$('sg1').value.trim()?today():'';$('payb').disabled=!($('tc').checked&&(!needSig()||sigOk()))}
+$('tc').onchange=upd;$('sg1').oninput=upd;
+const STUDIO=['Jonathan Adán Pérez','Rosa Isela Bernal Acosta'];
+function sigHTML(b){if(!b||!b.signed_name)return'';const d=new Date(b.signed_at);const st=b.studio_signed_at?new Date(b.studio_signed_at):d;return '<div class="sigblocks"><div class="sigblock"><div class="sn">'+esc(b.signed_name)+'</div><small>Client · signed electronically on '+d.toLocaleString('en-US',{dateStyle:'long',timeStyle:'short'})+(b.signed_email?' · '+esc(b.signed_email):'')+'</small></div>'+STUDIO.map(n=>'<div class="sigblock"><div class="sn">'+n+'</div><small>Photographer · Jonhy &amp; Rose Photography Studio · '+dfmt(st)+'</small></div>').join('')+'</div>'}
+function showSigned(b){if(!b.signed_name)return;$('agSig').innerHTML=sigHTML(b);$('sgDone').innerHTML='✓ Signed by <b>'+esc(b.signed_name)+'</b> on '+dfmt(new Date(b.signed_at))+'. Just secure your date below.';$('sgDone').classList.remove('hide');$('sg1').closest('.sigbox').classList.add('hide')}
+async function agreementHTML(b){await renderAgreement(b);const wd=pdate(b.wedding_date);return '<div class="agree-head"><b>Event date:</b> '+dfmt(wd)+'<br><b>Venue:</b> '+esc(b.venue||'To be confirmed')+'<br><b>Client:</b> '+esc(b.couple)+'<br><b>Collection:</b> '+esc(b.package_name)+' · '+usd(b.total_usd)+'<br><b>Vendor:</b> Jonhy &amp; Rose Photography Studio</div>'+$('agBody').innerHTML+'<p style="margin-top:18px">This agreement is valid exclusively for the wedding of <b>'+esc(b.couple)+'</b>.</p>'}
+const PAPI={agreementHTML,sigHTML,print:()=>{document.body.classList.add('printPt');setTimeout(()=>{print();document.body.classList.remove('printPt')},80)},
+  sign:async(b,name,text)=>{const r=await rpc('sign_wedding_booking',{p_slug:b.slug,p_name:name,p_email:(b.client&&b.client.email)||'',p_agreement:text,p_ua:navigator.userAgent});Object.assign(B,r||{});return r},
+  saveQuestionnaire:(b,a,send,txt)=>rpc('save_wedding_questionnaire',{p_slug:b.slug,p_answers:a,p_submit:send,p_text:txt})};
+async function printSigned(){if(!$('agBody').innerHTML&&B)await renderAgreement(B);$('agSig').innerHTML=sigHTML(B);document.body.classList.add('printCopy');$('ag').classList.remove('hide');$('ag').open=true;setTimeout(()=>{print();document.body.classList.remove('printCopy')},80)}
 function printAg(){$('ag').open=true;setTimeout(()=>print(),50)}
-async function pay(){
+function agText(){const d=$('ag'),o=d.open,h=d.classList.contains('hide');d.classList.remove('hide');d.open=true;const t=$('agHead').innerText+'\n\n'+$('agBody').innerText+'\n\nThis agreement is valid exclusively for the wedding of '+B.couple+'.';d.open=o;if(h)d.classList.add('hide');return t}
+const WISE='https://wise.com/pay/me/jonathana1856';
+function payUI(){
+  const ret='$'+(B.retainer_usd||300),clip=!!B.clip_url,sig=needSig();
+  $('payb').innerHTML='<span>'+(sig?'Sign &amp; pay ':'Pay ')+ret+' retainer'+(sig?'':' &amp; book')+'</span>';
+  $('payLock').textContent=clip?'🔒 Secure card payment · Visa, Mastercard, Amex':'🔒 Secure checkout by Stripe · card, Apple Pay, Google Pay';
+  $('payAlt').innerHTML='<div class="num" style="text-align:center;margin:18px 0 8px">Other ways to pay</div>'+(clip?'<button class="btn light" type="button" onclick="pay(\'stripe\')">Card, Apple Pay or Google Pay · Stripe</button>':'')+'<button class="btn light" type="button" style="margin-top:8px" onclick="pay(\'wise\')">Bank transfer · Wise</button>';
+}
+function awaiting(m){
+  $('main').classList.add('hide');let w=$('await');
+  if(!w){w=document.createElement('div');w.id='await';$('main').after(w)}
+  w.innerHTML='<div class="done"><div class="k">Almost there</div><h2>Thank you!</h2><div class="meta" style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#cfc8bd;line-height:1.9">'+$('cMeta').innerHTML+'</div></div>'+
+   '<div class="card" style="margin-top:12px"><p style="margin:0">'+(m==='wise'?'Once your Wise transfer of <b>$'+(B.retainer_usd||300)+' USD</b> arrives, we\'ll confirm your date and your wedding portal will open right here, on this same link. Feel free to send us the receipt.':'As soon as your payment comes through, we\'ll confirm your date (usually within 24 hours) and your wedding portal will open right here, on this same link.')+'</p>'+
+   (m==='wise'?'<a class="btn" style="margin-top:14px" href="'+WISE+'" target="_blank" rel="noopener">Open Wise</a>':'')+
+   '<button class="btn light" type="button" style="margin-top:10px" onclick="$(\'await\').remove();$(\'main\').classList.remove(\'hide\')">Pay another way</button></div>'+
+   '<div class="sign"><div class="name">Looking forward to your day,</div><small>JONHY &amp; ROSE</small></div>';
+  $('loading').classList.add('hide');window.scrollTo(0,0);
+}
+async function pay(m){
+  m=m||(B.clip_url?'clip':'stripe');
   const em=$('em').value.trim();
   if(!$('n1').value.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){alert('Please add your name and a valid email.');$('n1').focus();return}
-  $('payb').disabled=true;$('payb').textContent='Taking you to secure checkout…';
+  if(needSig()&&!sigOk()){alert('Please type your full name to sign.');$('sg1').focus();return}
+  if(!$('tc').checked){alert('Please check the box to accept the agreement.');$('tc').focus();return}
+  const b=$('payb');b.disabled=true;b.textContent=m==='wise'?'One moment…':'Taking you to secure checkout…';
   try{
     await rpc('submit_wedding_booking',{p_slug:B.slug,p:{name1:$('n1').value,last1:$('l1').value,name2:$('n2').value,last2:$('l2').value,email:em,phone:$('ph').value,country:$('co').value,guests:$('gu').value,planner:$('pl').value,ceremony_time:$('ct').value,notes:$('nt').value}});
+    if(needSig()){const r=await rpc('sign_wedding_booking',{p_slug:B.slug,p_name:$('sg1').value.trim(),p_email:em,p_agreement:agText(),p_ua:navigator.userAgent});Object.assign(B,r||{})}
     try{localStorage.setItem('jrWedding',JSON.stringify({couple:B.couple,meta:$('cMeta').innerHTML,slug:B.slug}))}catch(e){}
-    location.href=PAYLINK+'?client_reference_id='+encodeURIComponent(B.slug)+'&prefilled_email='+encodeURIComponent(em);
-  }catch(e){$('payb').disabled=false;$('payb').innerHTML='Pay $'+(B.retainer_usd||300)+' retainer &amp; book';alert('Something went wrong. Please try again or message us on Instagram or WhatsApp.')}
+    if(m==='stripe'){location.href=PAYLINK+'?client_reference_id='+encodeURIComponent(B.slug)+'&prefilled_email='+encodeURIComponent(em);return}
+    try{await rpc('choose_wedding_pay',{p_slug:B.slug,p_choice:m})}catch(e){}
+    B.pay_choice=m;
+    if(m==='clip'){location.href=B.clip_url;return}
+    window.open(WISE,'_blank','noopener');awaiting('wise');b.disabled=false;payUI();
+  }catch(e){b.disabled=false;payUI();alert('Something went wrong. Please try again or message us on Instagram or WhatsApp.')}
 }
 init();
 </script>
