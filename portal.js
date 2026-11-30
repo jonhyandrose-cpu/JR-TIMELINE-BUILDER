@@ -87,6 +87,7 @@ function paidSum(){return (P.payments||[]).reduce((a,p)=>a+Number(p.amount_usd||
 function qDone(){return !!(P.questionnaire&&P.questionnaire.submitted_at)}
 function signed(){return !!P.signed_name}
 function onFile(){return !signed()&&!!P.contract_url}
+function qImported(){const a=(P.questionnaire&&P.questionnaire.answers)||{};return qDone()&&!Object.keys(a).some(k=>/^q\d+$/.test(k))}
 let editQ=false;
 
 // ---------- Calendario ----------
@@ -145,6 +146,7 @@ function invoice(){
   '</div>';
 }
 function contract(){
+  if(onFile()&&P.contract_url==='on_file')return back()+'<div class="sec" style="margin-top:12px"><div class="num">Contract</div><h2>Your agreement</h2><div class="card"><p style="margin:0 0 14px">Your agreement was completed when you booked your date, and it\'s safely on file with us. Need a copy? Just ask and we\'ll send it right over.</p><a class="btn light" href="mailto:jonhyandrose@gmail.com?subject='+encodeURIComponent('Copy of our agreement · '+P.couple)+'">Request a copy</a></div></div>';
   if(onFile())return back()+'<div class="sec" style="margin-top:12px"><div class="num">Contract</div><h2>Your agreement</h2><div class="card"><p style="margin:0 0 14px">Your agreement was completed when you booked your date, and it lives in your client account with us. You can read or download it there anytime.</p><a class="btn" href="'+esc(P.contract_url)+'" target="_blank" rel="noopener">Open your agreement</a></div></div>';
   return back()+'<div class="sec" style="margin-top:12px"><div class="num">Contract</div><h2>Your agreement</h2>'+
   (signed()?'<div class="signed">✓ Signed by <b>'+esc(P.signed_name)+'</b> on '+dfmt(new Date(P.signed_at))+'.</div>':'<div class="pvNote" style="margin-top:0">Please read your agreement and sign it at the end of this page. A signed copy will always be here for you.</div>')+
@@ -156,6 +158,7 @@ function contract(){
   '</div>';
 }
 function questionnaire(){
+  if(qImported()&&!editQ){const ch=((P.questionnaire.answers||{}).changes)||'';return back()+'<div class="sec" style="margin-top:12px"><div class="num">Questionnaire</div><h2>Your wedding day, in your words</h2><div class="signed">✓ We received your questionnaire on '+dfmt(new Date(P.questionnaire.submitted_at))+'. Thank you!</div><div class="card" style="margin-top:12px"><p style="margin:0 0 10px"><b>Anything new or changed since then?</b> Times, places, people, special moments… tell us here and we\'ll update your timeline.</p><div class="qQ"><textarea id="qChanges" rows="5" placeholder="E.g. Our ceremony moved to 4:30 pm, we\'d love more detail shots">'+esc(ch)+'</textarea></div><button class="btn" type="button" onclick="JRPortal.sendChanges()">Send to Jonhy &amp; Rose</button><div class="ptSaved" id="ptSaved">'+(ch?'Last sent '+new Date(P.questionnaire.saved_at).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'')+'</div></div><button class="btn light" type="button" style="margin-top:10px" onclick="JRPortal.editQ()">Fill out the full questionnaire again</button></div>'}
   const a=(P.questionnaire&&P.questionnaire.answers)||{},qd=addDays(wd(),-90);
   const pre={name1:[P.client&&P.client.name1,P.client&&P.client.last1].filter(Boolean).join(' '),name2:[P.client&&P.client.name2,P.client&&P.client.last2].filter(Boolean).join(' '),
     package:P.package_name,phone:P.client&&P.client.phone,planner:P.client&&P.client.planner,date:dfmt(wd()),venue:P.venue,guests:P.client&&P.client.guests,ceremony:P.client&&P.client.ceremony_time};
@@ -211,6 +214,9 @@ const JRPortal={
     catch(e){alert('We could not save it. Please try again.')}},
   print(){API.print(P)},
   editQ(){editQ=true;render()},
+  async sendChanges(){const t=$('qChanges').value.trim();if(!t){$('qChanges').focus();return}
+    const a=Object.assign({},P.questionnaire.answers||{},{changes:t});
+    try{const r=await API.saveQuestionnaire(P,a,true,'Answered Questions\nUpdate from the couple since their questionnaire: '+t);P.questionnaire=Object.assign({},P.questionnaire,r||{answers:a,saved_at:new Date().toISOString()});$('ptSaved').textContent='✓ Sent. Thank you, we\'ll take it from here.'}catch(e){alert('We could not send it. Please try again.')}},
   _questions:ALLQ,_asText:asText,_ics:()=>ics(events())
 };
 window.JRPortal=JRPortal;
