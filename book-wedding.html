@@ -75,7 +75,7 @@ input{width:100%;margin-top:6px;padding:13px 14px;border:1px solid var(--line);b
   <div class="err" id="err"></div>
   <div class="small">Next you'll add your details and pay the $300 retainer to reserve your date. The rest is due 30 days before your wedding.</div>
 </main>
-<main class="wrap msg" id="taken"><div class="sec card" style="text-align:center"><div class="num">Almost there</div><h2>Let us check your date</h2><p style="margin:0">We already have a wedding on that date, so we'd love to confirm our team's availability for you personally. We've received your request and will email you within 24 hours.</p></div></main>
+
 <div class="foot"><div class="n">Looking forward to your day,</div><small>JONHY &amp; ROSE</small></div>
 <script>
 const RPC='https://eiivhnfalyhoyujwpzzq.supabase.co/rest/v1/rpc/',KEY='sb_publishable_Wr4xUrtN3XRhozHW-pwGPA_y3XlNECV';
@@ -106,7 +106,6 @@ async function go(){
   if(!p){$('err').textContent='Please choose your collection.';return}
   const b=$('go');b.disabled=true;b.textContent='One moment…';
   try{const r=await rpc('create_wedding_booking_web',{p_package:p.key,p_date:dt,p_venue:vn,p_name1:n1,p_name2:n2,p_email:em,p_code:CODE?$('cd').value.trim():null});
-    if(r&&r.unavailable){$('main').style.display='none';$('taken').classList.add('on');window.scrollTo(0,0);return}
     location.href='/'+encodeURIComponent(r.slug);
   }catch(e){$('err').textContent=e.message||'Something went wrong. Please try again.';b.disabled=false;b.textContent='Continue'}
 }
