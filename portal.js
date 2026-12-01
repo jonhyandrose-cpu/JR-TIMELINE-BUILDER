@@ -113,7 +113,7 @@ let editQ=false;
 function events(){
   const d=wd(),pk=P.package_name||'',venue=P.venue||'';
   const ev=[{id:'wed',title:isS()?'Photo session · Jonhy & Rose Photography':'Our wedding · Jonhy & Rose Photography',start:d,end:addDays(d,1),loc:venue,
-    det:'Photography by Jonhy & Rose Photography Studio\n'+(isS()?'Session: ':'Collection: ')+pk+(P.session_time?'\nTime: '+P.session_time:'')+'\nYour portal: '+portalUrl(),alarm:isS()?-1:-7,label:isS()?'Your session':'Your wedding day',sub:dfmt(d)+(P.session_time?' · '+P.session_time:'')+(venue?' · '+venue:'')}];
+    det:'Photography by Jonhy & Rose Photography Studio\n'+(isS()?'Session: ':'Collection: ')+pk+(P.session_time?'\nTime: '+P.session_time:'')+(isS()&&bal()>0?'\nBalance due on your session day: '+usd(bal()):'')+'\nYour portal: '+portalUrl(),alarm:isS()?-1:-7,label:isS()?'Your session':'Your wedding day',sub:dfmt(d)+(P.session_time?' · '+P.session_time:'')+(venue?' · '+venue:'')+(isS()&&bal()>0?' · balance due that day':'')}];
   if(bal()>0&&!isS()){const due=addDays(d,-30);ev.push({id:'pay',title:'Wedding photography balance due · Jonhy & Rose',start:due,end:addDays(due,1),loc:'',
     det:'Remaining balance: '+usd(bal())+'\nPay securely from your portal: '+portalUrl('invoice'),alarm:-3,label:'Balance due',sub:dfmt(due)+' · '+usd(bal())})}
   if(!qDone()&&!isS()){const qd=addDays(d,-90);ev.push({id:'q',title:'Wedding questionnaire for Jonhy & Rose',start:qd,end:addDays(qd,1),loc:'',
@@ -142,15 +142,17 @@ function standalone(){try{return window.navigator.standalone===true||matchMedia(
 function appCard(){if(standalone())return '';const ua=navigator.userAgent||'',and=/Android/i.test(ua);
   const st=(n,t)=>'<li><span class="n">'+n+'</span><span>'+t+'</span></li>';
   const shareIc='<svg width="15" height="18" viewBox="0 0 15 18" aria-hidden="true" style="vertical-align:-3px"><path d="M7.5 1v10M4 4.5 7.5 1 11 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 7.5H2.5v9h10v-9H10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
-  return '<div class="card appCard"><div class="appHead"><img src="/portal-icon-180.png?v=1" alt="" width="52" height="52"><div><b>Keep your wedding portal on your phone</b><small>One tap from your home screen, like an app</small></div></div><ol class="appSteps">'+
+  return '<div class="card appCard"><div class="appHead"><img src="/portal-icon-180.png?v=1" alt="" width="52" height="52"><div><b>Keep your '+(isS()?'client':'wedding')+' portal on your phone</b><small>One tap from your home screen, like an app</small></div></div><ol class="appSteps">'+
    (and?st(1,'Open this page in <b>Chrome</b>')+st(2,'Tap the menu <b>⋮</b> at the top right')+st(3,'Tap <b>Add to Home screen</b>, then <b>Add</b>')
        :st(1,'Open this page in <b>Safari</b>')+st(2,'Tap the Share button '+shareIc+' at the bottom')+st(3,'Choose <b>Add to Home Screen</b>, then tap <b>Add</b>'))+
-   '</ol><small class="appFoot">You\'ll see <b>J&amp;R Wedding</b> with our monogram on your home screen.</small></div>'}
+   '</ol><small class="appFoot">You\'ll see <b>'+(isS()?'J&amp;R Portal':'J&amp;R Wedding')+'</b> with our monogram on your home screen.</small></div>'}
 function home(){
   const days=Math.ceil((wd()-new Date())/864e5);
   const due=addDays(wd(),-30),qd=addDays(wd(),-90);
   const invSt=bal()<=0?['Paid','ok']:['Balance '+usd(bal()).replace(' USD',''),'due'];
-  if(isS())return '<div class="ptMenu">'+item('invoice','$','Invoice',bal()>0?'Balance due by your session day':'Paid in full · thank you',invSt[0],invSt[1])+(P.contract_url||signed()?item('contract','§','Contract',signed()?'Signed':isPdf()?'Signed · view or download PDF':'Your agreement on file',isPdf()?'Signed':'On file','ok'):'')+'</div>'+inclCard()+'<div style="margin-top:14px">'+calCard()+'</div>'+appCard();
+  if(isS())return '<div class="ptMenu">'+item('invoice','$','Invoice',bal()>0?'Balance due on your session day':'Paid in full · thank you',invSt[0],invSt[1])+
+    item('contract','§','Contract',signed()?'Signed '+dfmt(new Date(P.signed_at)):onFile()?(isPdf()?'Signed · view or download PDF':'Your agreement on file'):'Read and sign your session agreement',signed()?'Signed':onFile()?(isPdf()?'Signed':'On file'):'To sign',signed()||onFile()?'ok':'due')+
+    '</div>'+inclCard()+'<div style="margin-top:14px">'+calCard()+'</div>'+appCard();
   return '<div class="ptMenu">'+
     item('invoice','$','Invoice',bal()>0?'Balance due '+dfmt(due):'Paid in full · thank you',invSt[0],invSt[1])+
     item('contract','§','Contract',signed()?'Signed '+dfmt(new Date(P.signed_at)):onFile()?(isPdf()?'Signed · view or download PDF':'Your agreement on file'):'Read and sign your agreement',signed()?'Signed':onFile()?(isPdf()?'Signed':'On file'):'To sign',signed()||onFile()?'ok':'due')+
@@ -176,7 +178,7 @@ function invoice(){
   '<div class="row"><span>'+(isS()?'Session':'Wedding')+'</span><span>'+dfmt(wd())+(P.session_time?' · '+esc(P.session_time):'')+'</span></div>'+
   '<div class="row"><span>'+(isS()?'Session total':'Collection total')+'</span><span>'+usd(P.total_usd)+'</span></div>'+
   pays.map(p=>'<div class="row"><span>Paid '+dfmt(pdate(p.date))+(p.method?' · '+esc(p.method):'')+'</span><span>−'+usd(p.amount_usd)+'</span></div>').join('')+
-  '<div class="big"><span>'+(bal()>0?(isS()?'Balance due by '+dfmt(due):'Balance due '+dfmt(due)):'Paid in full')+'</span><b>'+usd(bal()).replace(' USD','')+'</b></div></div>'+
+  '<div class="big"><span>'+(bal()>0?(isS()?'Balance due on your session day':'Balance due '+dfmt(due)):'Paid in full')+'</span><b>'+usd(bal()).replace(' USD','')+'</b></div></div>'+
   (bal()>0?'<div class="payBox">'+(P.pay_url?'<a class="btn payNow" href="'+esc(P.pay_url)+'" target="_blank" rel="noopener" onclick="window.jrTrack&&jrTrack(\'pay_click\',{method:\'stripe\',amount:'+bal()+',what:\'balance\'})">Pay now · '+usd(bal())+'</a><div class="lock">🔒 Secure checkout by Stripe · card, Apple Pay, Google Pay</div>':'')+wiseCard()+'</div>':'')+
   (bal()>0&&!isS()?'<p style="color:var(--muted);font-size:14px;margin-top:16px">We\'ll send you a friendly reminder before the due date. You can pay any time before then.</p>'+calCard(['pay']):'')+
   '</div>';
@@ -248,12 +250,12 @@ function answers(){const a={};ALLQ.forEach(q=>{const k=q.k;let v='';
   if(v)a[k]=v});return a}
 function asText(a){return 'Answered Questions\n'+ALLQ.filter(q=>!q[7]||a[q.k]).map((q,i)=>'Q'+(i+1)+': '+q[0]+(a[q.k]?' '+a[q.k]:'')).join('\n')}
 function signSheet(){
-  if(isS()||signed()||onFile()||new URLSearchParams(location.search).get('studio'))return;
+  if(signed()||onFile()||new URLSearchParams(location.search).get('studio'))return;
   let k='jrLater_'+P.slug,t=0;try{t=Number(localStorage.getItem(k)||0)}catch(e){}
   if(t&&Date.now()-t<48*36e5)return;
   if((location.hash||'').slice(1)==='contract')return;
   const d=document.createElement('div');d.id='signSheet';d.innerHTML='<div class="ssBack"></div><div class="ssCard" role="dialog" aria-label="Sign your agreement">'+
-   '<b class="t">Sign your agreement</b><p>Your date is reserved! One last step: sign your agreement. It takes a minute.</p>'+
+   '<b class="t">Sign your agreement</b><p>'+(isS()?'Your session is reserved!':'Your date is reserved!')+' One last step: sign your agreement. It takes a minute.</p>'+
    '<button class="btn" type="button" id="ssNow">Read &amp; sign now</button>'+
    '<button class="ssLink" type="button" id="ssLaterB">Read and sign later</button>'+
    '<div id="ssLater" style="display:none"><label class="ssChk"><input type="checkbox" id="ssOk"><span>I understand I\'ll get an email reminder every 48 hours until it\'s signed.</span></label>'+
@@ -266,7 +268,7 @@ function signSheet(){
   $('ssLaterGo').onclick=()=>{try{localStorage.setItem(k,String(Date.now()))}catch(e){}if(API.signLater)API.signLater(P);close()};
 }
 const JRPortal={
-  start(p,api){P=p;API=api;css();try{document.title=(isS()?'Your session':'Our wedding')+' · Jonhy & Rose'}catch(e){}
+  start(p,api){P=p;API=api;css();try{document.title=(isS()?'Your session':'Our wedding')+' · Jonhy & Rose';if(isS()){const m=document.querySelector('meta[name=apple-mobile-web-app-title]');if(m)m.content='J&R Portal'}}catch(e){}
     $('cTitle').textContent=P.couple;
     const days=Math.ceil((wd()-new Date())/864e5);
     $('cMeta').innerHTML=dfmt(wd())+(P.session_time?' · '+esc(P.session_time):'')+(P.venue?'<br>'+esc(P.venue):'')+(days>0?'<div class="count">'+days+'</div><div class="cu">days to go</div>':'');
