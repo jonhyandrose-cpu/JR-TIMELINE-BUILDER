@@ -386,7 +386,7 @@ function emailHTML(d,subjectBody,url,pay,payLabel){
   '<div style="text-align:center;font-size:11px;line-height:19px;letter-spacing:2px;color:#72685e">'+E(String(d.wedding_date||'').toUpperCase())+'</div>'+
   '<div style="text-align:center;color:#cfc5b6;padding:18px 0 22px">———</div>'+
   paras.map(p=>'<p style="font-size:15px;line-height:25px;margin:0 0 16px">'+p+'</p>').join('')+
-  btn(url,'Open your wedding portal',true)+
+  btn(url,'View your timeline',true)+
   (pay?btn(pay,payLabel||'Make a payment',false):'')+
   '<div style="text-align:center;font-family:Georgia,\'Times New Roman\',serif;font-size:20px;font-style:italic;color:#5a524a">'+signTop+'</div>'+
   '<div style="text-align:center;font-size:11px;letter-spacing:4px;color:#24231f;padding:6px 0 30px">JONHY &amp; ROSE</div>'+
