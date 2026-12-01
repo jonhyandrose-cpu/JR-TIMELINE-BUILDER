@@ -493,9 +493,12 @@ function renderPlansEditor(box){
   const cv=plansState();if(!cv)return;const P=cv.plans;
   const st=S(),ch=/^plan_[ABC]$/.test(String(st?.client_status||''))?st.client_status.slice(5):null;
   let h='<label style="display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer"><input type="checkbox" id="jrPOn" style="width:20px;height:20px;accent-color:#191816"'+(P&&P.enabled?' checked':'')+'> Que la pareja elija un plan de luz (A · B · C)</label>';
-  if(ch&&P&&P[ch])h+='<div class="jrX-done" style="margin-top:12px">La pareja eligió <b>'+ch+' · '+E(P[ch].title)+'</b>. <button type="button" class="jrX-mini" data-papply="'+ch+'">Aplicar al timeline</button></div>';
+  if(ch==='C')h+='<div class="jrX-done" style="margin-top:12px">La pareja eligió <b>C · mantener su timeline actual</b> ✓. No hay nada que cambiar.</div>';
+  else if(ch&&P&&P[ch])h+='<div class="jrX-done" style="margin-top:12px">La pareja eligió <b>'+ch+' · '+E(P[ch].title)+'</b>. <button type="button" class="jrX-mini" data-papply="'+ch+'">Aplicar al timeline</button></div>';
   if(P&&P.enabled){
-    h+='<div class="jrP-tabs">'+PK.map(k=>'<button type="button" data-ptab="'+k+'"'+(box.dataset.tab===k?' class="on"':'')+'>'+k+(P[k]&&P[k].on===false?' (off)':'')+'</button>').join('')+'<button type="button" data-pregen>↻ Rehacer desde mi timeline</button></div>';
+    if(box.dataset.tab==='C')box.dataset.tab='A';
+    h+='<div class="jrP-tabs">'+['A','B'].map(k=>'<button type="button" data-ptab="'+k+'"'+(box.dataset.tab===k?' class="on"':'')+'>'+k+(P[k]&&P[k].on===false?' (off)':'')+'</button>').join('')+'<button type="button" data-pregen>↻ Rehacer desde mi timeline</button></div>'+
+      '<p style="font-size:12.5px;color:#6f6a63;margin:8px 0 0">C · <b>Mantener su timeline actual</b> = el timeline que armaste arriba. No se edita aquí: la pareja solo ve el botón "Keep my current timeline".</p>';
     const k=box.dataset.tab||'A',p=P[k]||(P[k]={on:true,title:'',blurb:'',rows:[]});
     h+='<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:10px 0"><input type="checkbox" data-pf="on"'+(p.on!==false?' checked':'')+'> Mostrar este plan</label>'+
       '<input class="jrP-in" data-pf="title" value="'+E(p.title)+'" placeholder="Título">'+
@@ -518,7 +521,7 @@ function setupPlansEditor(){
     if(t.dataset.pr!=null)p.rows[+t.dataset.pr][t.dataset.pk]=t.value});
   box.addEventListener('click',e=>{const cv=plansState();const t=e.target.closest('button');if(!t)return;
     if(t.dataset.ptab){box.dataset.tab=t.dataset.ptab;renderPlansEditor(box);return}
-    if(t.dataset.pregen!=null){if(confirm('¿Rehacer los 3 planes desde tu timeline actual? Se pierden los cambios hechos a mano en los planes.')){regen().then(()=>renderPlansEditor(box))}return}
+    if(t.dataset.pregen!=null){if(confirm('¿Rehacer los planes A y B desde tu timeline actual? Se pierden los cambios hechos a mano en los planes.')){regen().then(()=>renderPlansEditor(box))}return}
     const p=cv.plans&&cv.plans[box.dataset.tab];
     if(t.dataset.pdel!=null&&p){p.rows.splice(+t.dataset.pdel,1);renderPlansEditor(box);return}
     if(t.dataset.padd!=null&&p){p.rows.push({time:'',item:''});renderPlansEditor(box);return}
