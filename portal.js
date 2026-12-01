@@ -176,6 +176,7 @@ function invoice(){
   '<div class="row"><span>Billed to</span><span>'+esc(P.couple)+'</span></div>'+
   '<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:12px"><span>'+(isS()?'Session':'Collection')+'</span><span>'+esc(P.package_name)+'</span></div>'+incl()+'</div>'+
   '<div class="row"><span>'+(isS()?'Session':'Wedding')+'</span><span>'+dfmt(wd())+(P.session_time?' · '+esc(P.session_time):'')+'</span></div>'+
+  ((P.client&&Number(P.client.code_off)>0)?'<div class="row"><span>Collection price</span><span>'+usd(P.client.list_price)+'</span></div><div class="row"><span>'+esc(P.client.code||'Bonus')+'</span><span>−'+usd(P.client.code_off)+'</span></div>':'')+
   '<div class="row"><span>'+(isS()?'Session total':'Collection total')+'</span><span>'+usd(P.total_usd)+'</span></div>'+
   pays.map(p=>'<div class="row"><span>Paid '+dfmt(pdate(p.date))+(p.method?' · '+esc(p.method):'')+'</span><span>−'+usd(p.amount_usd)+'</span></div>').join('')+
   '<div class="big"><span>'+(bal()>0?(isS()?'Balance due on your session day':'Balance due '+dfmt(due)):'Paid in full')+'</span><b>'+usd(bal()).replace(' USD','')+'</b></div></div>'+
