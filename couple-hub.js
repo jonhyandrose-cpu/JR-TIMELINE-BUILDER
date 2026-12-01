@@ -49,6 +49,8 @@ async function hub(){
   const pub=document.querySelector('#app .public');const head=pub&&pub.querySelector('.publicHead');
   if(!head||document.querySelector('.jrCover'))return;
   const x=await row();if(!x||document.querySelector('.jrCover'))return;
+  let portal='';if(!shared){try{const r=await fetch(API.replace(/\/wedding_timelines$/,'')+'/rpc/jr_timeline_portal',{method:'POST',headers:{...headers(),'Content-Type':'application/json'},body:JSON.stringify({p_slug:slug})});const v=r.ok?await r.json():null;if(v)portal='https://weddings.jonhyandrosephotography.com/'+encodeURIComponent(v)}catch(e){}}
+  if(document.querySelector('.jrCover'))return;
   const cv=x.client_view&&typeof x.client_view==='object'?x.client_view:{};
   const d=parseDay(x.wedding_date),n=d?daysTo(d):null;
   const metaLines=(head.querySelector('.meta')?.innerText||'').split('\n').map(t=>t.trim()).filter(Boolean);
@@ -63,10 +65,11 @@ async function hub(){
   const names=esc(couple).replace(/ &amp; /,' <span style="font-style:normal">&amp;</span> ');
   const el=document.createElement('section');el.className='jrCover';
   el.innerHTML='<img class="mono" src="/jr-monogram-ink.png?v=1" alt="Jonhy &amp; Rose">'+
-    '<div class="k">'+(shared?'The wedding of':'Your wedding portal')+'</div><h1>'+names+'</h1>'+
+    '<div class="k">'+(shared?'The wedding of':portal?'Your wedding timeline':'Your wedding portal')+'</div><h1>'+names+'</h1>'+
     '<div class="meta">'+metaLines.map(esc).join('<br>')+'</div>'+cnt+
     '<div class="menu"><a class="main" href="#timeline" data-go="tl"><span>The timeline</span><span>↓</span></a>'+
     '<a href="'+guide+'"><span>Wedding Day Guide</span><span>→</span></a>'+
+    (portal?'<a href="'+esc(portal)+'"><span>Your wedding portal</span><span>→</span></a>':'')+
     (payUrl?'<a href="'+esc(payUrl)+'" target="_blank" rel="noopener"><span>Pay your balance</span><span>→</span></a>':'')+'</div>'+
     (cv.paid&&!shared?'<div class="paid">Your balance is paid. Thank you!</div>':'')+
     '<div class="share"><span class="k">Share with your bridal party</span><div class="row"><button type="button" data-s="tl">The timeline</button><button type="button" data-s="guide">The guide</button><button type="button" data-s="all">Everything</button></div><small></small></div>'+
@@ -78,7 +81,7 @@ async function hub(){
   el.querySelector('[data-go=tl]').addEventListener('click',goTl);
   /* sticky bar */
   const bar=document.createElement('div');bar.className='jrBar';
-  bar.innerHTML='<a href="#" data-top aria-label="Top"><img src="/jr-monogram-ink.png?v=1" alt="Jonhy &amp; Rose"></a><nav><a href="#" data-top>Portal</a><a href="#timeline" data-go="tl">Timeline</a><a href="'+guide+'">Guide</a>'+(payUrl?'<a class="pay" href="'+esc(payUrl)+'" target="_blank" rel="noopener">Pay</a>':'')+'</nav>';
+  bar.innerHTML='<a href="#" data-top aria-label="Top"><img src="/jr-monogram-ink.png?v=1" alt="Jonhy &amp; Rose"></a><nav><a href="#" data-top>Portal</a><a href="#timeline" data-go="tl">Timeline</a><a href="'+guide+'">Guide</a>'+(portal?'<a href="'+esc(portal)+'">My portal</a>':'')+(payUrl?'<a class="pay" href="'+esc(payUrl)+'" target="_blank" rel="noopener">Pay</a>':'')+'</nav>';
   document.body.appendChild(bar);
   bar.querySelectorAll('[data-top]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();scrollTo({top:0,behavior:'smooth'})}));
   bar.querySelector('[data-go=tl]').addEventListener('click',goTl);
