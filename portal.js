@@ -31,6 +31,7 @@ const CSS=`
 .qQ .hint{font-size:12px;color:var(--muted);margin:-2px 0 6px}
 .qBar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--paper) 30%);padding:18px 0 calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px}
 ul.incl{margin:8px 0 0;padding-left:18px;color:#3c3934;font-size:15px}ul.incl li{margin:4px 0}
+.appCard{margin-top:14px}.appHead{display:flex;gap:14px;align-items:center}.appHead img{border-radius:12px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.18)}.appHead b{display:block;font-family:'Cormorant Garamond',serif;font-weight:400;font-size:22px;line-height:1.15}.appHead small{color:var(--muted);font-size:13px}.appSteps{list-style:none;margin:14px 0 8px;padding:0;display:grid;gap:9px}.appSteps li{display:flex;gap:10px;align-items:center;font-size:15px}.appSteps .n{flex:none;width:24px;height:24px;border-radius:50%;background:#191816;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}.appFoot{color:var(--muted);font-size:13px}
 .pdfView{border:1px solid #e6e0d6;border-radius:12px;overflow:hidden;background:#f4f1ec;height:70vh;min-height:420px;-webkit-overflow-scrolling:touch;overflow-y:auto}.pdfView iframe{width:100%;height:100%;border:0;display:block}
 .ptSaved{font-size:12px;color:var(--muted);text-align:center}
 .sigPair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
@@ -127,17 +128,25 @@ function calCard(only){
 function portalUrl(v){return PORTAL+(P.slug||'')+(v?'#'+v:'')}
 function back(){return '<button class="ptBack" type="button" onclick="JRPortal.go(\'home\')">← Menu</button>'}
 function item(v,ic,t,sub,st,cls){return '<button class="ptItem" type="button" onclick="JRPortal.go(\''+v+'\')"><span class="ic">'+ic+'</span><span class="tx"><b>'+t+'</b><small>'+sub+'</small></span>'+(st?'<span class="st '+(cls||'')+'">'+st+'</span>':'')+'</button>'}
+function standalone(){try{return window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}}
+function appCard(){if(standalone())return '';const ua=navigator.userAgent||'',and=/Android/i.test(ua);
+  const st=(n,t)=>'<li><span class="n">'+n+'</span><span>'+t+'</span></li>';
+  const shareIc='<svg width="15" height="18" viewBox="0 0 15 18" aria-hidden="true" style="vertical-align:-3px"><path d="M7.5 1v10M4 4.5 7.5 1 11 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 7.5H2.5v9h10v-9H10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  return '<div class="card appCard"><div class="appHead"><img src="/portal-icon-180.png?v=1" alt="" width="52" height="52"><div><b>Keep your wedding portal on your phone</b><small>One tap from your home screen, like an app</small></div></div><ol class="appSteps">'+
+   (and?st(1,'Open this page in <b>Chrome</b>')+st(2,'Tap the menu <b>⋮</b> at the top right')+st(3,'Tap <b>Add to Home screen</b>, then <b>Add</b>')
+       :st(1,'Open this page in <b>Safari</b>')+st(2,'Tap the Share button '+shareIc+' at the bottom')+st(3,'Choose <b>Add to Home Screen</b>, then tap <b>Add</b>'))+
+   '</ol><small class="appFoot">You\'ll see <b>J&amp;R Wedding</b> with our monogram on your home screen.</small></div>'}
 function home(){
   const days=Math.ceil((wd()-new Date())/864e5);
   const due=addDays(wd(),-30),qd=addDays(wd(),-90);
   const invSt=bal()<=0?['Paid','ok']:['Balance '+usd(bal()).replace(' USD',''),'due'];
-  if(isS())return '<div class="ptMenu">'+item('invoice','$','Invoice',bal()>0?'Balance due by your session day':'Paid in full · thank you',invSt[0],invSt[1])+(P.contract_url||signed()?item('contract','§','Contract',signed()?'Signed':isPdf()?'Signed · view or download PDF':'Your agreement on file',isPdf()?'Signed':'On file','ok'):'')+'</div>'+inclCard()+'<div style="margin-top:14px">'+calCard()+'</div>';
+  if(isS())return '<div class="ptMenu">'+item('invoice','$','Invoice',bal()>0?'Balance due by your session day':'Paid in full · thank you',invSt[0],invSt[1])+(P.contract_url||signed()?item('contract','§','Contract',signed()?'Signed':isPdf()?'Signed · view or download PDF':'Your agreement on file',isPdf()?'Signed':'On file','ok'):'')+'</div>'+inclCard()+'<div style="margin-top:14px">'+calCard()+'</div>'+appCard();
   return '<div class="ptMenu">'+
     item('invoice','$','Invoice',bal()>0?'Balance due '+dfmt(due):'Paid in full · thank you',invSt[0],invSt[1])+
     item('contract','§','Contract',signed()?'Signed '+dfmt(new Date(P.signed_at)):onFile()?(isPdf()?'Signed · view or download PDF':'Your agreement on file'):'Read and sign your agreement',signed()?'Signed':onFile()?(isPdf()?'Signed':'On file'):'To sign',signed()||onFile()?'ok':'due')+
     item('questionnaire','?','Questionnaire',qDone()?'Received '+dfmt(new Date(P.questionnaire.submitted_at))+' · you can update it':'Best around '+dfmt(qd),qDone()?'Received':'Pending',qDone()?'ok':'')+
     item('timeline','◷','Timeline',P.timeline_slug?'Your photography timeline':'We build it with your questionnaire',P.timeline_slug?'Ready':'Soon',P.timeline_slug?'ok':'')+
-  '</div>'+inclCard()+'<div style="margin-top:14px">'+calCard()+'</div>';
+  '</div>'+inclCard()+'<div style="margin-top:14px">'+calCard()+'</div>'+appCard();
 }
 function invoice(){
   const pays=(P.payments||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
@@ -205,7 +214,7 @@ async function fillContract(){
 function answers(){const a={};ALLQ.forEach((q,i)=>{const e=$('q'+(i+1));if(e&&e.value.trim())a['q'+(i+1)]=e.value.trim()});return a}
 function asText(a){return 'Answered Questions\n'+ALLQ.map((q,i)=>'Q'+(i+1)+': '+q[0]+(a['q'+(i+1)]?' '+a['q'+(i+1)]:'')).join('\n')}
 const JRPortal={
-  start(p,api){P=p;API=api;css();
+  start(p,api){P=p;API=api;css();try{document.title=(isS()?'Your session':'Our wedding')+' · Jonhy & Rose'}catch(e){}
     $('cTitle').textContent=P.couple;
     const days=Math.ceil((wd()-new Date())/864e5);
     $('cMeta').innerHTML=dfmt(wd())+(P.session_time?' · '+esc(P.session_time):'')+(P.venue?'<br>'+esc(P.venue):'')+(days>0?'<div class="count">'+days+'</div><div class="cu">days to go</div>':'');
