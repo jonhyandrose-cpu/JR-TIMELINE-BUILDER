@@ -160,7 +160,8 @@ details.ag[open] summary:after{content:"–"}
       <div class="f">
         <div class="two"><div><label>Your first name</label><input id="n1" autocomplete="given-name"></div><div><label>Last name</label><input id="l1" autocomplete="family-name"></div></div>
         <div class="two"><div><label>Partner's first name</label><input id="n2"></div><div><label>Last name</label><input id="l2"></div></div>
-        <div class="two"><div><label>Email</label><input id="em" type="email" autocomplete="email"></div><div><label>WhatsApp or phone</label><input id="ph" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 555 123 4567 (optional)"></div></div>
+        <div><label>Email</label><input id="em" type="email" autocomplete="email"></div>
+        <div class="two"><div><label>Your WhatsApp or phone</label><input id="ph" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 555 123 4567"></div><div><label>Partner's WhatsApp or phone</label><input id="ph2" type="tel" inputmode="tel" placeholder="+1 555 765 4321"></div></div>
         <div class="two"><div><label>Where are you from?</label><input id="co" placeholder="City, country"></div><div><label>Estimated guests</label><input id="gu" inputmode="numeric"></div></div>
         <div class="two"><div><label>Wedding planner</label><input id="pl" placeholder="If you have one"></div><div><label>Ceremony time</label><input id="ct" placeholder="If you know it"></div></div>
         <div><label>Anything we should know?</label><textarea id="nt" rows="3"></textarea></div>
@@ -246,7 +247,7 @@ async function init(){
   document.querySelectorAll('.agCouple').forEach(e=>e.textContent=B.couple);
   if(B.show_agreement===false){$('pvNote').classList.add('hide');$('ag').classList.add('hide')}else{renderAgreement(B);if((B.contract_edits||[]).length){$('pvNote').insertAdjacentHTML('beforeend',' Parts marked <span class="upd" style="padding:0 2px"></span> were updated at your request.')}}
   $('agHead').innerHTML='<b>Event date:</b> '+dfmt(wd)+'<br><b>Venue:</b> '+esc(B.venue||'To be confirmed')+'<br><b>Client:</b> '+esc(B.couple)+'<br><b>Collection:</b> '+esc(B.package_name)+' · '+usd(tot)+'<br><b>Vendor:</b> Jonhy &amp; Rose Photography Studio';
-  const c=B.client||{};if(c.name1)$('n1').value=c.name1;if(c.name2)$('n2').value=c.name2;if(c.email)$('em').value=c.email;if(c.phone&&$('ph'))$('ph').value=c.phone;
+  const c=B.client||{};if(c.name1)$('n1').value=c.name1;if(c.name2)$('n2').value=c.name2;if(c.email)$('em').value=c.email;if(c.phone&&$('ph'))$('ph').value=c.phone;if(c.phone2&&$('ph2'))$('ph2').value=c.phone2;
   tcText();showSigned(B);payUI();
   if(B.status==='details'&&(B.pay_choice==='clip'||B.pay_choice==='wise')){$('loading').classList.add('hide');$('main').classList.remove('hide');awaiting(B.pay_choice);return}
   $('loading').classList.add('hide');$('main').classList.remove('hide');
@@ -290,12 +291,13 @@ async function pay(m){
   m=m||payMethods()[0];
   const em=$('em').value.trim();
   if(!$('n1').value.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){alert('Please add your name and a valid email.');$('n1').focus();return}
-  if(B.contract_template==='public'&&$('ph').value.replace(/\D/g,'').length<7){alert('Please add your WhatsApp or phone number.');$('ph').focus();return}
+  if($('ph').value.replace(/\D/g,'').length<7){alert('Please add your WhatsApp or phone number.');$('ph').focus();return}
+  if($('ph2').value.replace(/\D/g,'').length<7){alert('Please add your partner\'s WhatsApp or phone number.');$('ph2').focus();return}
   if(needSig()&&!sigOk()){alert('Please type your full name to sign.');$('sg1').focus();return}
   if(!$('tc').checked){alert('Please check the box to accept the agreement.');$('tc').focus();return}
   const b=$('payb');b.disabled=true;b.textContent=m==='wise'?'One moment…':'Taking you to secure checkout…';
   try{
-    await rpc('submit_wedding_booking',{p_slug:B.slug,p:{name1:$('n1').value,last1:$('l1').value,name2:$('n2').value,last2:$('l2').value,email:em,phone:$('ph').value,country:$('co').value,guests:$('gu').value,planner:$('pl').value,ceremony_time:$('ct').value,notes:$('nt').value}});
+    await rpc('submit_wedding_booking',{p_slug:B.slug,p:{name1:$('n1').value,last1:$('l1').value,name2:$('n2').value,last2:$('l2').value,email:em,phone:$('ph').value,phone2:$('ph2').value,country:$('co').value,guests:$('gu').value,planner:$('pl').value,ceremony_time:$('ct').value,notes:$('nt').value}});
     if(needSig()){const r=await rpc('sign_wedding_booking',{p_slug:B.slug,p_name:$('sg1').value.trim(),p_email:em,p_agreement:agText(),p_ua:navigator.userAgent});Object.assign(B,r||{})}
     try{localStorage.setItem('jrWedding',JSON.stringify({couple:B.couple,meta:$('cMeta').innerHTML,slug:B.slug}))}catch(e){}
     if(m==='stripe'){location.href=PAYLINK+'?client_reference_id='+encodeURIComponent(B.slug)+'&prefilled_email='+encodeURIComponent(em);return}
