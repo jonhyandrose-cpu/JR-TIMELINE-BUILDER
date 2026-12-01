@@ -99,7 +99,7 @@ details.ag[open] summary:after{content:"–"}
 .sigblock small{display:block;font-size:12px;color:var(--muted)}
 .msg{text-align:center;padding:60px 20px;color:var(--muted)}
 .hide{display:none!important}
-@media print{body.printPt *{visibility:hidden}body.printPt #ptAg,body.printPt #ptAg *{visibility:visible}body.printPt #ptAg{position:absolute;left:0;top:0;border:0}body.printPt .cover{display:none}body:not(.printPt) #portal,body:not(.printPt) .cover,body:not(.printPt) .sec:not(#agreeSec),body:not(.printPt) .btn,body:not(.printPt) .alt,body:not(.printPt) .chk,body:not(.printPt) #done,body:not(.printPt) .sign,body:not(.printPt) .pvNote,body:not(.printPt) .terms,body:not(.printPt) .num,body:not(.printPt) h2{display:none!important}body:not(.printPt) #main{display:block!important}details.ag{border:0}.agree-body{max-height:none;overflow:visible}}
+@media print{body.printPt *{visibility:hidden}body.printPt #ptAg,body.printPt #ptAg *{visibility:visible}body.printPt #ptAg{position:absolute;left:0;top:0;border:0}body.printPt .cover{display:none}body:not(.printPt):not(.printQ) #portal,body:not(.printPt):not(.printQ) .cover,body:not(.printPt):not(.printQ) .sec:not(#agreeSec),body:not(.printPt):not(.printQ) .btn,body:not(.printPt):not(.printQ) .alt,body:not(.printPt):not(.printQ) .chk,body:not(.printPt):not(.printQ) #done,body:not(.printPt):not(.printQ) .sign,body:not(.printPt):not(.printQ) .pvNote,body:not(.printPt):not(.printQ) .terms,body:not(.printPt):not(.printQ) .num,body:not(.printPt):not(.printQ) h2{display:none!important}body:not(.printPt):not(.printQ) #main{display:block!important}details.ag{border:0}.agree-body{max-height:none;overflow:visible}}
 </style>
 </head>
 <body>
@@ -206,7 +206,7 @@ details.ag[open] summary:after{content:"–"}
     <div class="sign"><p>Thank you for trusting us with your day.</p><div class="name">Looking forward to your day,</div><small>JONHY &amp; ROSE</small></div>
   </div>
 </main>
-<script src="/portal.js?v=5"></script>
+<script src="/portal.js?v=6"></script>
 <script>
 const RPC='https://eiivhnfalyhoyujwpzzq.supabase.co/rest/v1/rpc/',KEY='sb_publishable_Wr4xUrtN3XRhozHW-pwGPA_y3XlNECV',PAYLINK='https://buy.stripe.com/5kQ8wO9wWa2J3nJ2BM1Fe24';
 const $=id=>document.getElementById(id);
@@ -235,7 +235,7 @@ async function init(){
   try{B=await rpc('get_wedding_booking',{p_slug:sl})}catch(e){B=null}
   if(!B){$('loading').innerHTML='We could not find this booking.<br>Please message us and we\'ll send you a fresh link.';return}
   cover(B);
-  if(q.get('studio'))document.body.insertAdjacentHTML('afterbegin','<div style="position:sticky;top:0;z-index:50;background:#c9a77c;color:#191816;text-align:center;font-size:12px;letter-spacing:.08em;padding:7px 10px">VISTA DEL ESTUDIO · así lo ve la pareja</div>');
+  if(q.get('studio'))document.body.insertAdjacentHTML('afterbegin','<div class="stBanner" style="position:sticky;top:0;z-index:50;background:#c9a77c;color:#191816;text-align:center;font-size:12px;letter-spacing:.08em;padding:7px 10px">VISTA DEL ESTUDIO · así lo ve la pareja</div>');
   if(B.status==='paid'||q.get('paid')){let P=B;try{P=Object.assign({},B,await rpc('get_wedding_portal',{p_slug:sl})||{})}catch(e){}B=P;JRPortal.start(P,PAPI);return}
   const ret=Number(B.retainer_usd||300),tot=Number(B.total_usd),wd=pdate(B.wedding_date),due=new Date(wd.getTime()-30*864e5);
   $('pName').textContent=B.package_name;

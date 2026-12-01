@@ -31,6 +31,11 @@ const CSS=`
 .qQ .hint{font-size:12px;color:var(--muted);margin:-2px 0 6px}
 .qBar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--paper) 30%);padding:18px 0 calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px}
 ul.incl{margin:8px 0 0;padding-left:18px;color:#3c3934;font-size:15px}ul.incl li{margin:4px 0}
+.qAns{white-space:pre-line;font-size:15px;line-height:1.5;color:#2b2925;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px}.qAns.empty{color:#a39d94;font-style:italic}
+.qChips{display:flex;flex-wrap:wrap;gap:6px}.qChip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
+.qCbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qCb{display:flex!important;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0!important;font-size:14px;cursor:pointer}.qCb input{width:18px!important;height:18px;margin:0;padding:0;accent-color:#191816;flex:none}.qCb:has(input:checked){border-color:#191816;background:#fbf7f0}
+.qPrintHead{display:none}.qOther{margin-top:8px}.qQ textarea{min-height:84px;resize:none;overflow:hidden}.qActs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.qActs .btn{flex:1;min-width:150px}
+@media print{body.printQ .qPrintHead{display:block;font-size:13px;color:#555;margin:-4px 0 14px}body.printQ .signed{display:none}body.printQ .cover,body.printQ .ptBack,body.printQ .qActs,body.printQ .qBar,body.printQ .appCard,body.printQ .sign,body.printQ .stBanner,body.printQ #studioBanner{display:none!important}body.printQ{background:#fff}body.printQ .qAns,body.printQ .qChip{border-color:#ddd}body.printQ .qQ{break-inside:avoid}body.printQ .qGroup h3{break-after:avoid}}
 .appCard{margin-top:14px}.appHead{display:flex;gap:14px;align-items:center}.appHead img{border-radius:12px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.18)}.appHead b{display:block;font-family:'Cormorant Garamond',serif;font-weight:400;font-size:22px;line-height:1.15}.appHead small{color:var(--muted);font-size:13px}.appSteps{list-style:none;margin:14px 0 8px;padding:0;display:grid;gap:9px}.appSteps li{display:flex;gap:10px;align-items:center;font-size:15px}.appSteps .n{flex:none;width:24px;height:24px;border-radius:50%;background:#191816;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}.appFoot{color:var(--muted);font-size:13px}
 .pdfView{border:1px solid #e6e0d6;border-radius:12px;overflow:hidden;background:#f4f1ec;height:70vh;min-height:420px;-webkit-overflow-scrolling:touch;overflow-y:auto}.pdfView iframe{width:100%;height:100%;border:0;display:block}
 .ptSaved{font-size:12px;color:var(--muted);text-align:center}
@@ -57,21 +62,21 @@ const Q=[
   ['What are the 3 most important things for you that describe your perfect wedding?','a','','The more details the better, you can write a scene you imagine to happen!'],
   ['What are the 3 most important things you want to remember from your wedding day?','a'],['What do you expect from us as a photographers?','a']]],
  ['Your photos',[
-  ['What photo styles would you like us to include?','t','','E.g. Traditional, Candid, Editorial, Documentary'],['Are there any poses that make you feel uncomfortable?','a'],
-  ['Would you like photos of the "getting ready"?','yn'],['Will you want a first look?','yn','','A first look gives you a private moment together and more time for couple portraits in the best light.'],
+  ['What photo styles would you like us to include?','cb','','Choose all that you love',['Traditional','Romantic','Candid','Editorial','Documentary','Model','Blurry',"What's trending"]],['Are there any poses that make you feel uncomfortable?','a'],
+  ['Would you like photos of the "getting ready"?','sel','','',['Yes please, we both want all the experience!!','No, thank you','Just for bride','Just for groom','Only when the bride and groom are fully dressed','Only when bride is fully dressed','Only when groom is fully dressed']],['Would you like a magazine-style photo session?','sel','','',['YES! For both','Just for bride','Just for groom','No, thank you'],'q49'],['Will you want a first look?','yn','','A first look gives you a private moment together and more time for couple portraits in the best light.'],
   ['Will you want a dad/mom/siblings reveal?','yn'],['Will you want a bridesmaids reveal?','yn'],['Are you both writing personal vows?','yn']]],
  ['Family',[
-  ['For the family portraits, is important for you to have photos with:','t','','E.g. Immediate family, Extended family, Grandparents'],
+  ['For the family portraits, is important for you to have photos with:','sel','','',['Immediate Family','Extended Family']],
   ['Are there any family situations that I should be aware of so as not to create an awkward moment when taking pictures?','a','','E.g. divorce, separation, loss of a family member?'],
   ['If there is a situation, how would you like the family photos to be taken?','a'],
   ['Is there a specific photo with someone in your family that you are dying to have and we cannot miss?','a','','E.g. with your great-grandmother, grandmother, your lifelong favorite cousin'],
   ['Are there any specific photos or moments that are important to a family member?','a']]],
  ['Your team',[
   ['Will there be other photographers at the wedding besides our team?','t'],['Do you have videography service?','t','','Enter the name of the company'],
-  ['Confirm the wedding package that you hired','t','package'],['Do you have any additional services contracted?','t'],
+  ['Confirm the wedding package that you hired','t','package'],['Do you have any additional services contracted?','cb','','',['No','Extra photographer','Extra hour','Welcome party / Rehearsal','Drone'],'',true],
   ["Bride's phone number?",'t','phone'],['Another phone or best way to contact','t'],['Name and best way to contact your wedding coordinator?','t','planner']]],
  ['Your day',[
-  ['Wedding date','t','date'],['Location of event','t','venue'],['Ceremony type or multiple ceremonies?','t','','E.g. Symbolic, Civil, Catholic'],['Estimated guests?','t','guests'],
+  ['Wedding date','t','date'],['Location of event','t','venue'],['Ceremony type or multiple ceremonies?','cb','','Choose all that apply',['Symbolic','Civil','Christian','Catholic','Hindu','Maya','Chinese','Jewish'],'',true],['Estimated guests?','t','guests'],
   ['How many bridesmaids and groomsmen?','t'],["Bride's getting ready location?",'t'],["Groom's getting ready location?",'t'],
   ['Place and time of the ceremony?','t','ceremony'],['What is the most important part of the ceremony for you as a couple?','a'],['How long do you expect the ceremony to last?','t'],
   ['Will the ceremony be outdoors or will it be indoors?','t'],['Place and time of the cocktail?','t'],['Is there any special setup for the cocktail hour that you would like to be captured?','a'],
@@ -79,7 +84,7 @@ const Q=[
   ['Do you have any specific events or surprises planned that you need to know about in advance?','a','','E.g. A dance your family organized for you'],
   ["We love getting to know the entire team that makes each wedding possible! Can you share the wedding vendors behind yours and their IG accounts once you have everyone?",'a']]]
 ];
-const ALLQ=Q.flatMap(g=>g[1]);
+const ALLQ=Q.flatMap(g=>g[1]);{let n=0;ALLQ.forEach(q=>{q.k=q[5]||('q'+(++n))})}
 
 let P=null,API=null,view='home';
 function css(){if($('ptCss'))return;const s=document.createElement('style');s.id='ptCss';s.textContent=CSS;document.head.appendChild(s)}
@@ -176,6 +181,13 @@ function contract(){
    '<button class="btn" id="ptSignB" disabled type="button" onclick="JRPortal.sign()">Sign agreement</button>')+
   '</div>';
 }
+
+const qN=x=>String(x||'').toLowerCase().replace(/tradicional/g,'traditional').replace(/symbolical/g,'symbolic').replace(/rehearshal/g,'rehearsal').replace(/[^a-z0-9]+/g,'');
+function qSplit(q,v){const opts=q[4]||[],sel=[],other=[];const parts=String(v||'').split(' · ');const tail=parts.slice(1).join(' · ').trim();parts[0].split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const y=x.replace(/^other:\s*/i,'');const o=opts.find(o=>qN(o)===qN(y));if(o){if(!sel.includes(o))sel.push(o)}else if(!/^other$/i.test(y))other.push(y)});if(tail)other.push(tail);return{sel,other:other.join(', ')}}
+function qShow(q,v){if(!v)return '<div class="qAns empty">Not answered yet</div>';
+  if(q[1]==='cb'){const r=qSplit(q,v);const chips=r.sel.map(x=>'<span class="qChip">✓ '+esc(x)+'</span>').join('')+(r.other?'<span class="qChip">'+esc(r.other)+'</span>':'');return '<div class="qChips">'+chips+'</div>'}
+  return '<div class="qAns">'+esc(v)+'</div>'}
+function qGrow(el){el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'}
 function questionnaire(){
   if(qImported()&&!editQ){const ch=((P.questionnaire.answers||{}).changes)||'';return back()+'<div class="sec" style="margin-top:12px"><div class="num">Questionnaire</div><h2>Your wedding day, in your words</h2><div class="signed">✓ We received your questionnaire on '+dfmt(new Date(P.questionnaire.submitted_at))+'. Thank you!</div><div class="card" style="margin-top:12px"><p style="margin:0 0 10px"><b>Anything new or changed since then?</b> Times, places, people, special moments… tell us here and we\'ll update your timeline.</p><div class="qQ"><textarea id="qChanges" rows="5" placeholder="E.g. Our ceremony moved to 4:30 pm, we\'d love more detail shots">'+esc(ch)+'</textarea></div><button class="btn" type="button" onclick="JRPortal.sendChanges()">Send to Jonhy &amp; Rose</button><div class="ptSaved" id="ptSaved">'+(ch?'Last sent '+new Date(P.questionnaire.saved_at).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'')+'</div></div><button class="btn light" type="button" style="margin-top:10px" onclick="JRPortal.editQ()">Fill out the full questionnaire again</button></div>'}
   const a=(P.questionnaire&&P.questionnaire.answers)||{},qd=addDays(wd(),-90);
@@ -183,11 +195,16 @@ function questionnaire(){
     package:P.package_name,phone:P.client&&P.client.phone,planner:P.client&&P.client.planner,date:dfmt(wd()),venue:P.venue,guests:P.client&&P.client.guests,ceremony:P.client&&P.client.ceremony_time};
   let i=0;
   const lock=qDone()&&!editQ;
-  const field=(q)=>{i++;const k='q'+i,v=a[k]!=null?a[k]:(q[2]&&pre[q[2]]||'');const dis=lock?' disabled':'';
-    const inp=q[1]==='a'?'<textarea rows="3" id="'+k+'"'+dis+'>'+esc(v)+'</textarea>':q[1]==='yn'?'<select id="'+k+'"'+dis+'><option value=""></option>'+(v&&!['Yes','No','Not sure yet'].includes(v)?[v,'Yes','No','Not sure yet']:['Yes','No','Not sure yet']).map(o=>'<option'+(o===v?' selected':'')+'>'+o+'</option>').join('')+'</select>':'<input id="'+k+'" value="'+esc(v)+'"'+dis+'>';
-    return '<div class="qQ"><label for="'+k+'">'+esc(q[0])+'</label>'+(q[3]?'<div class="hint">'+esc(q[3])+'</div>':'')+inp+'</div>'};
-  return back()+'<div class="sec" style="margin-top:12px"><div class="num">Questionnaire</div><h2>Your wedding day, in your words</h2>'+
-  (qDone()?'<div class="signed">✓ Received on '+dfmt(new Date(P.questionnaire.submitted_at))+'. Thank you!'+(lock?' If anything has changed (times, places, people), you can update your answers here.':' Make your changes below and tap <b>Send updated answers</b>.')+'</div>'+(lock?'<button class="btn light" type="button" style="margin-top:10px" onclick="JRPortal.editQ()">Update my answers</button>':''):
+  const field=(q)=>{const k=q.k,v=a[k]!=null?a[k]:(q[2]&&pre[q[2]]||'');
+    if(lock)return '<div class="qQ"><label>'+esc(q[0])+'</label>'+qShow(q,v)+'</div>';
+    let inp;
+    if(q[1]==='a')inp='<textarea rows="3" id="'+k+'" oninput="JRPortal.grow(this)">'+esc(v)+'</textarea>';
+    else if(q[1]==='yn'||q[1]==='sel'){const opts=q[1]==='yn'?['Yes','No','Not sure yet']:q[4];const list=v&&!opts.includes(v)?[v].concat(opts):opts;inp='<select id="'+k+'"><option value=""></option>'+list.map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>'}
+    else if(q[1]==='cb'){const r=qSplit(q,v);inp='<div class="qCbs" id="'+k+'">'+q[4].map(o=>'<label class="qCb"><input type="checkbox" value="'+esc(o)+'"'+(r.sel.includes(o)?' checked':'')+'><span>'+esc(o)+'</span></label>').join('')+'</div>'+((q[6]||r.other)?'<input class="qOther" id="'+k+'_o" placeholder="Other (tell us)" value="'+esc(r.other)+'">':'')}
+    else inp='<input id="'+k+'" value="'+esc(v)+'">';
+    return '<div class="qQ"><label'+(q[1]==='cb'?'':' for="'+k+'"')+'>'+esc(q[0])+'</label>'+(q[3]?'<div class="hint">'+esc(q[3])+'</div>':'')+inp+'</div>'};
+  return back()+'<div class="sec" style="margin-top:12px"><div class="num">Questionnaire</div><h2>Your wedding day, in your words</h2><div class="qPrintHead">Wedding questionnaire · '+esc(P.couple||'')+' · '+dfmt(wd())+(P.venue?' · '+esc(P.venue):'')+'</div>'+
+  (qDone()?'<div class="signed">✓ Received on '+dfmt(new Date(P.questionnaire.submitted_at))+'. Thank you!'+(lock?' If anything has changed (times, places, people), you can update your answers here.':' Make your changes below and tap <b>Send updated answers</b>.')+'</div>'+(lock?'<div class="qActs"><button class="btn light" type="button" onclick="JRPortal.editQ()">Update my answers</button><button class="btn light" type="button" onclick="JRPortal.printQ()">Download PDF</button></div>':''):
   '<div class="qIntro"><b>We highly recommend filling this out about 3 months before your wedding</b> (around '+dfmt(qd)+').<br><br>By then your plans are solid: ceremony time, venue spaces, your planner and your vendors are confirmed. That way we build your photography timeline on what will really happen on your day, around the best light, and not on plans that may still change.<br><br>You can start now and save as you go. Nothing is sent until you tap <b>Send questionnaire</b>.</div>'+calCard(['q']))+
   Q.map(g=>'<div class="qGroup"><h3>'+esc(g[0])+'</h3>'+g[1].map(field).join('')+'</div>').join('')+
   (lock?'':'<div class="qBar"><button class="btn" type="button" onclick="JRPortal.saveQ(true)">'+(qDone()?'Send updated answers':'Send questionnaire')+'</button><button class="btn light" type="button" onclick="JRPortal.saveQ(false)">Save and finish later</button><div class="ptSaved" id="ptSaved">'+(P.questionnaire&&P.questionnaire.saved_at?'Saved '+new Date(P.questionnaire.saved_at).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'')+'</div></div>')+
@@ -211,8 +228,11 @@ async function fillContract(){
   el.insertAdjacentHTML('beforeend',API.sigHTML(P));
   if(!signed()){const s=$('ptSg'),c=$('ptTc'),b=$('ptSignB');const u=()=>{$('ptSv').textContent=s.value.trim();$('ptSd').textContent=s.value.trim()?dfmt(new Date()):'';b.disabled=!(c.checked&&s.value.trim().split(/\s+/).length>=2)};s.oninput=u;c.onchange=u}
 }
-function answers(){const a={};ALLQ.forEach((q,i)=>{const e=$('q'+(i+1));if(e&&e.value.trim())a['q'+(i+1)]=e.value.trim()});return a}
-function asText(a){return 'Answered Questions\n'+ALLQ.map((q,i)=>'Q'+(i+1)+': '+q[0]+(a['q'+(i+1)]?' '+a['q'+(i+1)]:'')).join('\n')}
+function answers(){const a={};ALLQ.forEach(q=>{const k=q.k;let v='';
+  if(q[1]==='cb'){const box=$(k);if(!box)return;const sel=[...box.querySelectorAll('input:checked')].map(x=>x.value);const o=$(k+'_o');if(o&&o.value.trim())sel.push('Other: '+o.value.trim());v=sel.join(', ')}
+  else{const e=$(k);if(!e)return;v=e.value.trim()}
+  if(v)a[k]=v});return a}
+function asText(a){return 'Answered Questions\n'+ALLQ.map((q,i)=>'Q'+(i+1)+': '+q[0]+(a[q.k]?' '+a[q.k]:'')).join('\n')}
 const JRPortal={
   start(p,api){P=p;API=api;css();try{document.title=(isS()?'Your session':'Our wedding')+' · Jonhy & Rose'}catch(e){}
     $('cTitle').textContent=P.couple;
@@ -232,7 +252,9 @@ const JRPortal={
       if(send){editQ=false;render()}else{$('ptSaved').textContent='Saved '+new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})}}
     catch(e){alert('We could not save it. Please try again.')}},
   print(){API.print(P)},
-  editQ(){editQ=true;render()},
+  editQ(){editQ=true;render();setTimeout(()=>document.querySelectorAll('.qQ textarea').forEach(qGrow),30)},
+  grow(el){qGrow(el)},
+  printQ(){editQ=false;view='questionnaire';render();document.body.classList.add('printQ');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('printQ'),500)},150)},
   async sendChanges(){const t=$('qChanges').value.trim();if(!t){$('qChanges').focus();return}
     const a=Object.assign({},P.questionnaire.answers||{},{changes:t});
     try{const r=await API.saveQuestionnaire(P,a,true,'Answered Questions\nUpdate from the couple since their questionnaire: '+t);P.questionnaire=Object.assign({},P.questionnaire,r||{answers:a,saved_at:new Date().toISOString()});$('ptSaved').textContent='✓ Sent. Thank you, we\'ll take it from here.'}catch(e){alert('We could not send it. Please try again.')}},
