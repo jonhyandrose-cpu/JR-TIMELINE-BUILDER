@@ -411,7 +411,7 @@ async function openSend(){
     '<label>Payment button text</label><input id="jrXPayLabel" value="Make your final payment"></div>'+
     '<label>Subject</label><input id="jrXSubj"><label>Message</label><textarea id="jrXBody" rows="14"></textarea>'+
     '<div class="muted" style="font-size:12px;margin-top:8px">The link to their timeline goes on the "View your timeline" button: '+E(url)+'</div>'+
-    '<div class="jrX-share" style="margin-top:16px"><button class="main" data-x="email">Copy email with design</button><a data-x="wa" target="_blank" rel="noopener" href="#">WhatsApp</a><a data-x="mail" href="#">Open in Mail</a><button data-x="text">Copy text</button><button data-x="close">Close</button></div></div>';
+    '<div class="jrX-share" style="margin-top:16px"><button class="main" data-x="email">✨ Email con diseño · abrir Gmail</button><a data-x="wa" target="_blank" rel="noopener" href="#">WhatsApp</a><a data-x="mail" href="#">Open in Mail</a><button data-x="text">Copy text</button><button data-x="close">Close</button></div></div>';
   document.body.appendChild(m);
   const subj=m.querySelector('#jrXSubj'),bod=m.querySelector('#jrXBody'),hint=m.querySelector('#jrXHint');
   const lp=m.querySelector('#jrXLightPara'),lw=m.querySelector('#jrXLightWrap');
@@ -437,6 +437,7 @@ async function openSend(){
     if(k==='email'){e.preventDefault();const html=emailHTML(d,bod.value,url,payUrl(),clean(payLbl.value)),plain=bod.value+'\n\nView your timeline: '+url+payTxt();
       try{if(window.ClipboardItem&&navigator.clipboard?.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);toast('Email copied · paste it in Gmail')}
           else{await navigator.clipboard.writeText(plain);toast('Text copied (design not supported here)')}}catch(_){prompt('Copy:',plain)}
+      openGmailTo(clean(toEl.value),clean(ccEl.value),subj.value);
       return}
   });
   setT(cur);
