@@ -117,6 +117,7 @@ const css=`
 .jrP-in{width:100%;border:1px solid #ded8cf;border-radius:10px;padding:9px 11px;font:16px -apple-system,Arial,sans-serif;margin-top:6px}
 .jrP-row{display:grid;grid-template-columns:96px 1fr 34px;gap:6px;margin-top:6px}.jrP-row input{border:1px solid #ded8cf;border-radius:8px;padding:8px;font:15px -apple-system,Arial,sans-serif;min-width:0}.jrP-row button{border:1px solid #ded8cf;border-radius:8px;background:#fff}
 .jrX-mini{margin-top:8px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #191816;background:#191816;color:#fff;font:500 12px -apple-system,Arial,sans-serif}
+.jrX-liX{float:right;margin-left:8px;border:0;background:transparent;color:#b0a99f;font-size:13px;cursor:pointer;padding:0 4px}.jrX-liX:hover{color:#b04a3a}
 .jrLP{position:fixed;inset:0;z-index:250;background:#f6f3ee;display:flex;flex-direction:column}
 .jrLP-bar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#191816;color:#f4f1ea}
 .jrLP-t{flex:1;min-width:0}.jrLP-t b{display:block;font:600 10.5px -apple-system,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}.jrLP-hint{background:#f8efe2;color:#7a5a2e;font:12.5px/1.4 -apple-system,Arial,sans-serif;padding:8px 14px}.jrLP-t span{display:block;font:12px -apple-system,Arial,sans-serif;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -288,7 +289,14 @@ function setupPreviewEdit(card,x){
   (sections.essential?.querySelectorAll('.infoItem')||[]).forEach(it=>{const k=labelMap[(it.querySelector('small')?.textContent||'').toLowerCase()];const v=it.querySelector('div');if(k&&v)editable(v,val=>{const f=D.getElementById('f_'+k);if(f){f.value=val;fire(f)}})});
   // key moments: each line maps to a non-empty line of the editor box
   const kmLis=[...(sections.key_moments?.querySelectorAll('li')||[])];
-  kmLis.forEach((li,i)=>editable(li,val=>{const ta=D.getElementById('requests');if(!ta)return;const lines=ta.value.split('\n').filter(l=>l.trim());lines[i]=val;ta.value=lines.filter(l=>l.trim()).join('\n');fire(ta)}));
+  /* Cada renglón se ubica por su texto (no por su posición), así borrar uno no mueve a los demás */
+  kmLis.forEach(li=>{li.dataset.orig=clean(li.innerText);
+    const apply=val=>{val=clean(String(val||'').replace(/✕\s*$/,''));const ta=D.getElementById('requests');if(!ta)return;const lines=ta.value.split('\n');const idx=lines.findIndex(l=>clean(l)===li.dataset.orig);if(idx<0)return;
+      if(val)lines[idx]=val;else lines.splice(idx,1);ta.value=lines.filter(l=>l.trim()).join('\n');fire(ta);
+      if(val)li.dataset.orig=clean(val);else li.remove()};
+    editable(li,apply);
+    const x=document.createElement('button');x.type='button';x.className='jrX-liX';x.textContent='✕';x.title='Quitar este renglón';x.contentEditable='false';
+    x.onmousedown=e=>{e.preventDefault();e.stopPropagation();apply('')};li.appendChild(x)});
   // timeline rows map 1:1 to editor rows
   const edRows=[...D.querySelectorAll('#rows .timelineRow')];
   [...(sections.timeline?.querySelectorAll('.publicRow')||[])].forEach((r,i)=>{const er=edRows[i];if(!er)return;
