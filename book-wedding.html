@@ -88,7 +88,7 @@ const min=new Date(Date.now()+14*864e5);$('dt').min=min.toISOString().slice(0,10
 const pre=new URLSearchParams(location.search);let CODE=null;
 rpc('get_public_wedding_packages').then(r=>{PK=Array.isArray(r)?r:((r&&r.packages)||[]);
   $('pks').innerHTML=PK.map(p=>'<label class="pk"><input type="radio" name="pk" value="'+esc(p.key)+'"'+(pre.get('c')===p.key?' checked':'')+'><div class="pkTop"><div><h3>'+esc(p.name)+'</h3><div class="tag">'+esc(p.tag)+'</div>'+(p.was?'<span class="offer">Private offer</span>':'')+'</div><div class="price">'+(p.was?'<s>'+money(p.was)+'</s>':'')+'<b>'+money(p.price)+'</b></div></div><ul>'+String(p.details||'').split('\n').filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></label>').join('');
-  document.querySelectorAll('input[name=pk]').forEach(r=>r.onchange=()=>{if(CODE)applyCode(true);else sum()});if(pre.get('code')){$('cd').value=pre.get('code');}sum();if($('cd').value)applyCode(true);
+  document.querySelectorAll('input[name=pk]').forEach(r=>r.onchange=()=>{if(CODE||$('cd').value.trim())applyCode(true);else sum()});if(pre.get('code')){$('cd').value=pre.get('code');}sum();if($('cd').value)applyCode(true);
 }).catch(()=>{$('pks').innerHTML='<div class="small">We couldn\'t load the collections. Please refresh the page.</div>'});
 function sel(){const r=document.querySelector('input[name=pk]:checked');return r&&PK.find(p=>p.key===r.value)}
 function sum(){const p=sel(),s=$('sum');if(!p){s.style.display='none';return}s.style.display='block';
@@ -97,7 +97,7 @@ function sum(){const p=sel(),s=$('sum');if(!p){s.style.display='none';return}s.s
    '<div class="row tot"><span>Your collection</span><span>'+money(tot)+' USD</span></div><div class="row"><span>Retainer today</span><span>$300 USD</span></div><div class="row"><span>Balance · due 30 days before</span><span>'+money(tot-300)+' USD</span></div>'}
 async function applyCode(silent){const p=sel(),c=$('cd').value.trim(),m=$('cdMsg');m.textContent='';CODE=null;
   if(!c){sum();return}if(!p){if(!silent)m.textContent='Choose your collection first.';return}
-  try{const r=await rpc('check_wedding_code',{p_code:c,p_package:p.key});if(r&&r.ok){CODE={key:p.key,off:Number(r.off),label:r.label||c};m.innerHTML='✓ '+esc(CODE.label)+' applied · '+money(r.off)+' off';m.className='ok'}else{m.textContent='That code isn\'t valid or has expired.';m.className=''}}catch(e){m.textContent='We couldn\'t check the code. Try again.'}
+  try{const r=await rpc('check_wedding_code',{p_code:c,p_package:p.key});if(r&&r.ok){CODE={key:p.key,off:Number(r.off),label:r.label||c};m.innerHTML='✓ '+esc(CODE.label)+' applied · '+money(r.off)+' off';m.className='ok'}else{m.textContent=p.key==='elo'?'This bonus applies to Collection 02, Collection 01, All In, Signature 03 and Signature 02.':'That code isn\'t valid or has expired.';m.className=''}}catch(e){m.textContent='We couldn\'t check the code. Try again.'}
   sum()}
 async function go(){
   const p=sel(),n1=$('n1').value.trim(),n2=$('n2').value.trim(),em=$('em').value.trim(),dt=$('dt').value,vn=$('vn').value.trim();$('err').textContent='';
