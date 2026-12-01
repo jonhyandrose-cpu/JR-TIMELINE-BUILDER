@@ -38,7 +38,7 @@ body:has(#app .sd){background:#fff}body:has(#app .sd) #jrHomeLink{display:none!i
 .sdMonth.now{color:var(--ink)}.sdToday{display:flex;align-items:center;gap:10px;margin:10px 0 2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--sand)}.sdToday:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sand)}.sdToday:after{content:"";flex:1;height:1px;background:var(--sand);opacity:.6}
 .sdRow{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:15px 0;border-bottom:.5px solid var(--hl);cursor:pointer}
 .sdDay b{display:block;font-weight:500;font-size:24px;letter-spacing:-.03em;line-height:1}.sdDay small{white-space:nowrap;font-size:10px;letter-spacing:.08em;color:var(--g)}
-.sdName{font-size:16px;letter-spacing:-.01em}.sdSub{font-size:12px;color:var(--g);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdName{font-size:16px;letter-spacing:-.01em}.sdTags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.sdTag{font-size:11px;padding:3px 9px;border-radius:999px;background:#f1efeb;color:#6f6a63;white-space:nowrap}.sdTag.ok{background:#e7f3ea;color:#2f7d4f}.sdTag.warn{background:#fbefdc;color:#8a5a12}.sdSub{font-size:12px;color:var(--g);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sdRow.past{opacity:.42;filter:grayscale(1)}.sdRow.past .sdName{text-decoration:line-through;text-decoration-thickness:.5px;text-decoration-color:#9a9a9a}
 .sdRow.next .sdDay b{color:var(--sand)}
 .sdMenu{position:relative}.sdMenu summary{list-style:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--g);font-size:20px;line-height:1;cursor:pointer}.sdMenu summary::-webkit-details-marker{display:none}
@@ -117,8 +117,16 @@ async function loadLight(list){
   lightBusy=false;if(changed&&document.querySelector('#app .sd'))render(cur());
 }
 const L=x=>light.get(lkey(x))||null;
-const accepted=x=>/^(accepted|light_accepted)$/.test(x.client_status||'');
+const accepted=x=>/^(accepted|light_accepted|plan_[ABC])$/.test(x.client_status||'');
 const updatedSince=x=>x.client_responded_at&&x.updated_at&&new Date(x.updated_at)-new Date(x.client_responded_at)>60000;
+const MESC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function tags(x,past){if(past)return '';const cv=x.client_view||{},st=String(x.client_status||'');const t=[];
+  if(cv.sent_at){const d=new Date(cv.sent_at);t.push('<span class="sdTag ok">✓ Enviado '+d.getDate()+' '+MESC[d.getMonth()]+'</span>')}else t.push('<span class="sdTag">Sin enviar</span>');
+  if(/^plan_[ABC]$/.test(st))t.push('<span class="sdTag ok">✓ Eligió '+({C:'A · mantener',A:'B · first look',B:'C · ceremonia antes'})[st.slice(5)]+'</span>');
+  else if(accepted(x))t.push('<span class="sdTag ok">✓ Confirmado</span>');
+  else if(st==='changes_requested'||st==='light_discuss')t.push('<span class="sdTag warn">Pidió cambios</span>');
+  else if(cv.sent_at)t.push('<span class="sdTag warn">No confirmado</span>');
+  return '<div class="sdTags">'+t.join('')+'</div>'}
 function status(x,past){
   if(past)return['','Completed'];
   const l=L(x);if(l&&l.status==='short')return['bad','Light short'];if(l&&l.status==='tight')return['warn','Light tight'];
@@ -156,7 +164,7 @@ function render(month){
   let list;
   const rowHtml=(a,isPast,isNext)=>{const x=a.x,d=a.d,s=status(x,isPast);
     return '<div class="sdRow'+(isPast?' past':'')+(isNext?' next':'')+'" data-open="'+E(x.id)+'"><div class="sdDay">'+(d?'<b>'+String(d.getDate()).padStart(2,'0')+'</b><small>'+E(d.toLocaleDateString('en-US',{month:'short'}).toUpperCase()+' · '+d.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase())+'</small>':'<b>—</b><small>TBD</small>')+'</div>'+
-    '<div style="min-width:0"><div class="sdName">'+E(x.couple_name||'Untitled wedding')+'</div><div class="sdSub"><span class="sdDot '+s[0]+'"></span>'+E(s[1])+(x.location?' · '+E(x.location):'')+'</div></div>'+
+    '<div style="min-width:0"><div class="sdName">'+E(x.couple_name||'Untitled wedding')+'</div><div class="sdSub">'+((isPast||s[0]==='warn'||s[0]==='bad')?'<span class="sdDot '+s[0]+'"></span>'+E(s[1])+(x.location?' · ':''):'')+E(x.location||'')+'</div>'+tags(x,isPast)+'</div>'+
     '<details class="sdMenu"><summary aria-label="More actions">⋯</summary><div class="pop"><button data-open="'+E(x.id)+'">Open</button>'+(x.public_slug?'<a href="'+E(link(x)+'#studio-view='+encodeURIComponent(month&&!month.startsWith('__')?month:''))+'">View as couple</a><button data-share="'+E(x.id)+'">Share link</button>':'')+(isPast?'':'<button data-send="'+E(x.id)+'">Send to couple</button>')+'<button class="del" data-del="'+E(x.id)+'">Delete</button></div></details></div>'};
   const group=(arr,isPast)=>{const m=new Map();arr.forEach(a=>{const k=mk(a.d);if(!m.has(k))m.set(k,[]);m.get(k).push(a)});return [...m].map(([k,v])=>'<div class="sdMonth">'+E(k)+'</div>'+v.map(a=>rowHtml(a,isPast,next&&a.x.id===next.x.id)).join('')).join('')};
   if(month==='__past')list=past.length?group(past,true):'<div class="sdNone">No past weddings yet.</div>';
@@ -166,8 +174,9 @@ function render(month){
     const curM=mk(T),inCur=all_.filter(a=>a.d&&mk(a.d)===curM).sort((a,b)=>a.d-b.d);
     const todayLine='<div class="sdToday"><span>Today · '+E(T.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))+'</span></div>';
     const curPast=inCur.filter(a=>a.d<T),curUp=inCur.filter(a=>a.d>=T);
-    const curHtml='<div class="sdMonth now">'+E(curM)+' · This month</div>'+curPast.map(a=>rowHtml(a,true,false)).join('')+todayLine+(curUp.length?curUp.map(a=>rowHtml(a,false,next&&a.x.id===next.x.id)).join(''):'<div class="sdNone" style="padding:14px 0">No more weddings this month.</div>');
-    list=curHtml+group(up.filter(a=>mk(a.d)!==curM),false)+(tbd.length?'<div class="sdMonth">Date TBD</div>'+tbd.map(a=>rowHtml(a,false,false)).join(''):'')+(past.filter(a=>mk(a.d)!==curM).length?'<div class="sdMonth">Past weddings</div>'+past.filter(a=>mk(a.d)!==curM).map(a=>rowHtml(a,true,false)).join(''):'');
+    /* Arriba lo que viene (este mes si aún quedan bodas, luego dic, ene, feb…); lo que ya pasó, hasta abajo. */
+    const curHtml=curUp.length?'<div class="sdMonth now">'+E(curM)+' · This month</div>'+todayLine+curUp.map(a=>rowHtml(a,false,next&&a.x.id===next.x.id)).join(''):todayLine;
+    list=curHtml+group(up.filter(a=>mk(a.d)!==curM),false)+(tbd.length?'<div class="sdMonth">Date TBD</div>'+tbd.map(a=>rowHtml(a,false,false)).join(''):'')+(past.length?'<div class="sdMonth">Past weddings</div>'+past.map(a=>rowHtml(a,true,false)).join(''):'');
   }
   if(false)list=(group(up,false)||'')+(tbd.length?'<div class="sdMonth">Date TBD</div>'+tbd.map(a=>rowHtml(a,false,false)).join(''):'')+(past.length?'<div class="sdMonth">Past weddings</div>'+past.map(a=>rowHtml(a,true,false)).join(''):'')||'<div class="sdNone">No timelines yet.</div>';
 
