@@ -128,15 +128,18 @@ const css=`
 `;
 const tbCss=`
 /* Botones de arriba con el mismo estilo que Finanzas: rectángulos suaves, negro para lo principal */
+.top:has(.toolbar [data-jrx-links]),.top:has(.toolbar>button[onclick^="save"]){flex-wrap:wrap;gap:14px}
 .top .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+#app .top .toolbar,#app .sdShell .top .toolbar{flex-wrap:wrap!important;overflow:visible!important;gap:8px!important}
+.top:has(.toolbar>button[onclick^="save"]) .toolbar{flex:1 1 100%;justify-content:flex-start}
 .top .toolbar>button,.top .toolbar [data-jrx-links] a{border-radius:12px!important;padding:0 16px!important;min-height:42px;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;border:1px solid #e3ddd3!important;background:#fff!important;color:#191816!important;display:inline-flex!important;align-items:center;gap:6px;line-height:1.2;text-decoration:none;white-space:nowrap;box-shadow:none!important}
 .top .toolbar>button:hover,.top .toolbar [data-jrx-links] a:hover{background:#f6f3ee!important}
 .top .toolbar>button.primary{background:#191816!important;color:#fff!important;border-color:#191816!important}
 .top .toolbar>button.primary:hover{background:#2c2a27!important}
-.top .toolbar [data-jrx-links]{display:inline-flex!important;gap:8px!important;order:3}
+.top .toolbar [data-jrx-links]{display:inline-flex!important;flex-wrap:nowrap!important;gap:8px!important;order:3}
 .top .toolbar>button[onclick^="save"]{order:4}
 .top .toolbar>button[data-jrx-send]{order:5}
-@media (max-width:640px){.top{flex-wrap:wrap;gap:12px}.top .toolbar{justify-content:flex-start}}
+@media (max-width:640px){.top{flex-wrap:wrap;gap:12px}.top .toolbar{justify-content:flex-start}.top .toolbar [data-jrx-links]{flex-wrap:wrap!important}}
 `;
 const st=document.createElement('style');st.textContent=css+tbCss;document.head.appendChild(st);
 const isHidden=(x,k)=>((x&&x.client_view&&Array.isArray(x.client_view.hidden))?x.client_view.hidden:[]).includes(k)||(k==='light_message'&&x&&x.show_light_message===false);
