@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Book your wedding · Jonhy & Rose</title>
+<meta property="og:title" content="Book your wedding · Jonhy & Rose">
+<meta property="og:description" content="Choose your collection and reserve your date with Jonhy & Rose Photography Studio.">
+<meta property="og:image" content="https://weddings.jonhyandrosephotography.com/portal-icon-512.png?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/portal-favicon-32.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="/portal-icon-180.png?v=1">
+<meta name="theme-color" content="#f6f3ee">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#191816;--paper:#f6f3ee;--line:#e3ddd3;--taupe:#9a8068;--gold:#c9a77c;--muted:#6f6a63}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',-apple-system,Arial,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.cover{background:var(--ink);color:#f3efe8;text-align:center;padding:calc(40px + env(safe-area-inset-top)) 24px 48px;position:relative}
+.cover:before{content:"";position:absolute;inset:14px;border:1px solid rgba(201,167,124,.28);border-radius:22px;pointer-events:none}
+.mono{height:44px;filter:invert(1);opacity:.92;margin-bottom:18px}
+.k{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-style:italic;font-size:clamp(40px,10vw,62px);line-height:1.04;margin:12px 0 10px;color:#fff}
+.cover p{color:#cfc8bd;font-size:15px;max-width:440px;margin:0 auto}
+.wrap{max-width:620px;margin:0 auto;padding:0 18px 70px}
+.sec{margin-top:30px}
+.num{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--taupe);margin-bottom:4px}
+h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.f{display:grid;gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;color:#2f2c28}
+input{width:100%;margin-top:6px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.pk{display:block;cursor:pointer;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px;transition:border-color .15s}
+.pk input{display:none}
+.pk:has(input:checked){border-color:var(--ink);box-shadow:0 6px 18px rgba(25,24,22,.08)}
+.pkTop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pk h3{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:28px;margin:0}
+.pk .tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--taupe);margin-top:2px}
+.price{text-align:right;white-space:nowrap}.price b{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:500}.price s{display:block;color:#a39d94;font-size:13px}
+.offer{display:inline-block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:#f4e3c4;color:#8a5a12;border-radius:999px;padding:2px 8px;margin-top:6px}
+.pk ul{margin:10px 0 0;padding-left:18px;color:#3c3934;font-size:14px;display:none}
+.pk:has(input:checked) ul{display:block}
+.pk li{margin:3px 0}
+.btn{width:100%;display:inline-flex;align-items:center;justify-content:center;padding:16px 18px;border-radius:999px;background:var(--ink);color:#f6f3ee;font-size:16px;border:0;cursor:pointer;font-family:inherit;margin-top:18px}
+.btn:disabled{opacity:.5}
+.sum{background:#fbf7f0;border-left:3px solid var(--gold);border-radius:10px;padding:12px 14px;margin-top:16px;font-size:15px}
+.code{margin-top:4px}.cdRow{display:flex;gap:8px}.cdRow input{flex:1}.apply{margin-top:6px;border:1px solid var(--ink);background:#fff;border-radius:12px;padding:0 18px;font:inherit;cursor:pointer}#cdMsg{font-size:13px;color:#9b2c2c;margin-top:6px}#cdMsg.ok{color:#2f6b2f}
+.sum .row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.sum .bon{color:#2f6b2f}.sum .tot{border-top:1px solid var(--line);margin-top:4px;padding-top:7px;font-weight:600}
+.small{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+.msg{display:none}.msg.on{display:block}
+.err{color:#9b2c2c;font-size:14px;margin-top:10px;text-align:center}
+.foot{text-align:center;margin-top:40px}.foot .n{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:24px}.foot small{letter-spacing:.24em;color:var(--taupe);font-size:11px}
+@media(max-width:420px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="cover">
+  <img class="mono" src="/jr-monogram-ink.png?v=1" alt="Jonhy &amp; Rose">
+  <div class="k">Jonhy &amp; Rose Photography Studio</div>
+  <h1>Book your wedding</h1>
+  <p>Choose your collection, reserve your date with a $300 retainer, and your wedding portal opens right away.</p>
+</header>
+<main class="wrap" id="main">
+  <div class="sec"><div class="num">01 · Your day</div><h2>Tell us about you</h2>
+    <div class="card f">
+      <div class="two"><label>Your first name<input id="n1" autocomplete="given-name"></label><label>Your partner's first name<input id="n2"></label></div>
+      <label>Email<input id="em" type="email" autocomplete="email" inputmode="email"></label>
+      <div class="two"><label>Wedding date<input id="dt" type="date"></label><label>Venue or hotel<input id="vn" placeholder="e.g. SLS Playa Mujeres"></label></div>
+    </div>
+  </div>
+  <div class="sec"><div class="num">02 · Your collection</div><h2>Choose your collection</h2><div id="pks"><div class="small">Loading…</div></div></div>
+  <div class="card code"><label>Have a bonus code?<div class="cdRow"><input id="cd" placeholder="e.g. JR BONUS" autocapitalize="characters"><button type="button" class="apply" onclick="applyCode()">Apply</button></div></label><div id="cdMsg"></div></div>
+  <div class="sum" id="sum" style="display:none"></div>
+  <button class="btn" id="go" type="button" onclick="go()">Continue</button>
+  <div class="err" id="err"></div>
+  <div class="small">Next you'll add your details and pay the $300 retainer to reserve your date. The rest is due 30 days before your wedding.</div>
+</main>
+<main class="wrap msg" id="taken"><div class="sec card" style="text-align:center"><div class="num">Almost there</div><h2>Let us check your date</h2><p style="margin:0">We already have a wedding on that date, so we'd love to confirm our team's availability for you personally. We've received your request and will email you within 24 hours.</p></div></main>
+<div class="foot"><div class="n">Looking forward to your day,</div><small>JONHY &amp; ROSE</small></div>
+<script>
+const RPC='https://eiivhnfalyhoyujwpzzq.supabase.co/rest/v1/rpc/',KEY='sb_publishable_Wr4xUrtN3XRhozHW-pwGPA_y3XlNECV';
+const $=id=>document.getElementById(id);
+const rpc=(fn,body)=>fetch(RPC+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(async r=>{const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'Something went wrong');return j});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Number(n).toLocaleString('en-US');
+let PK=[];
+const min=new Date(Date.now()+14*864e5);$('dt').min=min.toISOString().slice(0,10);
+const pre=new URLSearchParams(location.search);let CODE=null;
+rpc('get_public_wedding_packages').then(r=>{PK=Array.isArray(r)?r:((r&&r.packages)||[]);
+  $('pks').innerHTML=PK.map(p=>'<label class="pk"><input type="radio" name="pk" value="'+esc(p.key)+'"'+(pre.get('c')===p.key?' checked':'')+'><div class="pkTop"><div><h3>'+esc(p.name)+'</h3><div class="tag">'+esc(p.tag)+'</div>'+(p.was?'<span class="offer">Private offer</span>':'')+'</div><div class="price">'+(p.was?'<s>'+money(p.was)+'</s>':'')+'<b>'+money(p.price)+'</b></div></div><ul>'+String(p.details||'').split('\n').filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></label>').join('');
+  document.querySelectorAll('input[name=pk]').forEach(r=>r.onchange=()=>{if(CODE)applyCode(true);else sum()});if(pre.get('code')){$('cd').value=pre.get('code');}sum();if($('cd').value)applyCode(true);
+}).catch(()=>{$('pks').innerHTML='<div class="small">We couldn\'t load the collections. Please refresh the page.</div>'});
+function sel(){const r=document.querySelector('input[name=pk]:checked');return r&&PK.find(p=>p.key===r.value)}
+function sum(){const p=sel(),s=$('sum');if(!p){s.style.display='none';return}s.style.display='block';
+  const off=CODE&&CODE.key===p.key?CODE.off:0,tot=p.price-off;
+  s.innerHTML='<div class="row"><span>'+esc(p.name)+'</span><span>'+money(p.price)+' USD</span></div>'+(off?'<div class="row bon"><span>'+esc(CODE.label)+' · bonus code</span><span>−'+money(off)+' USD</span></div>':'')+
+   '<div class="row tot"><span>Your collection</span><span>'+money(tot)+' USD</span></div><div class="row"><span>Retainer today</span><span>$300 USD</span></div><div class="row"><span>Balance · due 30 days before</span><span>'+money(tot-300)+' USD</span></div>'}
+async function applyCode(silent){const p=sel(),c=$('cd').value.trim(),m=$('cdMsg');m.textContent='';CODE=null;
+  if(!c){sum();return}if(!p){if(!silent)m.textContent='Choose your collection first.';return}
+  try{const r=await rpc('check_wedding_code',{p_code:c,p_package:p.key});if(r&&r.ok){CODE={key:p.key,off:Number(r.off),label:r.label||c};m.innerHTML='✓ '+esc(CODE.label)+' applied · '+money(r.off)+' off';m.className='ok'}else{m.textContent='That code isn\'t valid or has expired.';m.className=''}}catch(e){m.textContent='We couldn\'t check the code. Try again.'}
+  sum()}
+async function go(){
+  const p=sel(),n1=$('n1').value.trim(),n2=$('n2').value.trim(),em=$('em').value.trim(),dt=$('dt').value,vn=$('vn').value.trim();$('err').textContent='';
+  if(!n1||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('err').textContent='Please add your name and a valid email.';$('n1').focus();return}
+  if(!dt){$('err').textContent='Please choose your wedding date.';$('dt').focus();return}
+  if(!p){$('err').textContent='Please choose your collection.';return}
+  const b=$('go');b.disabled=true;b.textContent='One moment…';
+  try{const r=await rpc('create_wedding_booking_web',{p_package:p.key,p_date:dt,p_venue:vn,p_name1:n1,p_name2:n2,p_email:em,p_code:CODE?$('cd').value.trim():null});
+    if(r&&r.unavailable){$('main').style.display='none';$('taken').classList.add('on');window.scrollTo(0,0);return}
+    location.href='/'+encodeURIComponent(r.slug);
+  }catch(e){$('err').textContent=e.message||'Something went wrong. Please try again.';b.disabled=false;b.textContent='Continue'}
+}
+</script>
+</body>
+</html>
