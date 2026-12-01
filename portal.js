@@ -63,7 +63,7 @@ const Q=[
   ['What are the 3 most important things you want to remember from your wedding day?','a'],['What do you expect from us as a photographers?','a']]],
  ['Your photos',[
   ['What photo styles would you like us to include?','cb','','Choose all that you love',['Traditional','Romantic','Candid','Editorial','Documentary','Model','Blurry',"What's trending"]],['Are there any poses that make you feel uncomfortable?','a'],
-  ['Would you like photos of the "getting ready"?','sel','','',['Yes please, we both want all the experience!!','No, thank you','Just for bride','Just for groom','Only when the bride and groom are fully dressed','Only when bride is fully dressed','Only when groom is fully dressed']],['Would you like a magazine-style photo session?','sel','','',['YES! For both','Just for bride','Just for groom','No, thank you'],'q49'],['Will you want a first look?','yn','','A first look gives you a private moment together and more time for couple portraits in the best light.'],
+  ['Would you like photos of the "getting ready"?','sel','','',['Yes please, we both want all the experience!!','No, thank you','Just for bride','Just for groom','Only when the bride and groom are fully dressed','Only when bride is fully dressed','Only when groom is fully dressed']],['Would you like a magazine-style photo session?','sel','','',['YES! For both','Just for bride','Just for groom','No, thank you'],'q49','',true],['Will you want a first look?','yn','','A first look gives you a private moment together and more time for couple portraits in the best light.'],
   ['Will you want a dad/mom/siblings reveal?','yn'],['Will you want a bridesmaids reveal?','yn'],['Are you both writing personal vows?','yn']]],
  ['Family',[
   ['For the family portraits, is important for you to have photos with:','sel','','',['Immediate Family','Extended Family']],
@@ -206,7 +206,7 @@ function questionnaire(){
   return back()+'<div class="sec" style="margin-top:12px"><div class="num">Questionnaire</div><h2>Your wedding day, in your words</h2><div class="qPrintHead">Wedding questionnaire · '+esc(P.couple||'')+' · '+dfmt(wd())+(P.venue?' · '+esc(P.venue):'')+'</div>'+
   (qDone()?'<div class="signed">✓ Received on '+dfmt(new Date(P.questionnaire.submitted_at))+'. Thank you!'+(lock?' If anything has changed (times, places, people), you can update your answers here.':' Make your changes below and tap <b>Send updated answers</b>.')+'</div>'+(lock?'<div class="qActs"><button class="btn light" type="button" onclick="JRPortal.editQ()">Update my answers</button><button class="btn light" type="button" onclick="JRPortal.printQ()">Download PDF</button></div>':''):
   '<div class="qIntro"><b>We highly recommend filling this out about 3 months before your wedding</b> (around '+dfmt(qd)+').<br><br>By then your plans are solid: ceremony time, venue spaces, your planner and your vendors are confirmed. That way we build your photography timeline on what will really happen on your day, around the best light, and not on plans that may still change.<br><br>You can start now and save as you go. Nothing is sent until you tap <b>Send questionnaire</b>.</div>'+calCard(['q']))+
-  Q.map(g=>'<div class="qGroup"><h3>'+esc(g[0])+'</h3>'+g[1].map(field).join('')+'</div>').join('')+
+  Q.map(g=>'<div class="qGroup"><h3>'+esc(g[0])+'</h3>'+g[1].filter(q=>!q[7]||a[q.k]).map(field).join('')+'</div>').join('')+
   (lock?'':'<div class="qBar"><button class="btn" type="button" onclick="JRPortal.saveQ(true)">'+(qDone()?'Send updated answers':'Send questionnaire')+'</button><button class="btn light" type="button" onclick="JRPortal.saveQ(false)">Save and finish later</button><div class="ptSaved" id="ptSaved">'+(P.questionnaire&&P.questionnaire.saved_at?'Saved '+new Date(P.questionnaire.saved_at).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'')+'</div></div>')+
   '</div>';
 }
@@ -232,7 +232,7 @@ function answers(){const a={};ALLQ.forEach(q=>{const k=q.k;let v='';
   if(q[1]==='cb'){const box=$(k);if(!box)return;const sel=[...box.querySelectorAll('input:checked')].map(x=>x.value);const o=$(k+'_o');if(o&&o.value.trim())sel.push('Other: '+o.value.trim());v=sel.join(', ')}
   else{const e=$(k);if(!e)return;v=e.value.trim()}
   if(v)a[k]=v});return a}
-function asText(a){return 'Answered Questions\n'+ALLQ.map((q,i)=>'Q'+(i+1)+': '+q[0]+(a[q.k]?' '+a[q.k]:'')).join('\n')}
+function asText(a){return 'Answered Questions\n'+ALLQ.filter(q=>!q[7]||a[q.k]).map((q,i)=>'Q'+(i+1)+': '+q[0]+(a[q.k]?' '+a[q.k]:'')).join('\n')}
 const JRPortal={
   start(p,api){P=p;API=api;css();try{document.title=(isS()?'Your session':'Our wedding')+' · Jonhy & Rose'}catch(e){}
     $('cTitle').textContent=P.couple;
