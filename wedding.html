@@ -207,7 +207,7 @@ details.ag[open] summary:after{content:"–"}
     <div class="sign"><p>Thank you for trusting us with your day.</p><div class="name">Looking forward to your day,</div><small>JONHY &amp; ROSE</small></div>
   </div>
 </main>
-<script src="/portal.js?v=9"></script>
+<script src="/portal.js?v=11"></script>
 <script>
 const RPC='https://eiivhnfalyhoyujwpzzq.supabase.co/rest/v1/rpc/',KEY='sb_publishable_Wr4xUrtN3XRhozHW-pwGPA_y3XlNECV',PAYLINK='https://buy.stripe.com/5kQ8wO9wWa2J3nJ2BM1Fe24';
 const $=id=>document.getElementById(id);
@@ -236,6 +236,8 @@ async function init(){
   try{B=await rpc('get_wedding_booking',{p_slug:sl})}catch(e){B=null}
   if(!B){$('loading').innerHTML='We could not find this booking.<br>Please message us and we\'ll send you a fresh link.';return}
   cover(B);
+  window.jrTrack=(ev,meta)=>{if(q.get('studio'))return;rpc('jr_track',{p_slug:B.slug,p_event:ev,p_meta:meta||{}}).catch(()=>{})};
+  jrTrack(B.status==='paid'||q.get('paid')?'open':'booking_open');
   if(q.get('studio'))document.body.insertAdjacentHTML('afterbegin','<div class="stBanner" style="position:sticky;top:0;z-index:50;background:#c9a77c;color:#191816;text-align:center;font-size:12px;letter-spacing:.08em;padding:7px 10px">VISTA DEL ESTUDIO · así lo ve la pareja</div>');
   if(B.status==='paid'||q.get('paid')){let P=B;try{P=Object.assign({},B,await rpc('get_wedding_portal',{p_slug:sl})||{})}catch(e){}B=P;JRPortal.start(P,PAPI);return}
   const ret=Number(B.retainer_usd||300),tot=Number(B.total_usd),wd=pdate(B.wedding_date),due=new Date(wd.getTime()-30*864e5);
@@ -264,7 +266,8 @@ function showSigned(b){if(!b.signed_name)return;$('agSig').innerHTML=sigHTML(b);
 async function agreementHTML(b){await renderAgreement(b);const wd=pdate(b.wedding_date);return '<div class="agree-head"><b>Event date:</b> '+dfmt(wd)+'<br><b>Venue:</b> '+esc(b.venue||'To be confirmed')+'<br><b>Client:</b> '+esc(b.couple)+'<br><b>Collection:</b> '+esc(b.package_name)+' · '+usd(b.total_usd)+'<br><b>Vendor:</b> Jonhy &amp; Rose Photography Studio</div>'+$('agBody').innerHTML+'<p style="margin-top:18px">This agreement is valid exclusively for the wedding of <b>'+esc(b.couple)+'</b>.</p>'}
 const PAPI={agreementHTML,sigHTML,print:()=>{document.body.classList.add('printPt');setTimeout(()=>{print();document.body.classList.remove('printPt')},80)},
   sign:async(b,name,text)=>{const r=await rpc('sign_wedding_booking',{p_slug:b.slug,p_name:name,p_email:(b.client&&b.client.email)||'',p_agreement:text,p_ua:navigator.userAgent});Object.assign(B,r||{});return r},
-  saveQuestionnaire:(b,a,send,txt)=>rpc('save_wedding_questionnaire',{p_slug:b.slug,p_answers:a,p_submit:send,p_text:txt})};
+  saveQuestionnaire:(b,a,send,txt)=>rpc('save_wedding_questionnaire',{p_slug:b.slug,p_answers:a,p_submit:send,p_text:txt}),
+  signLater:(b)=>rpc('contract_sign_later',{p_slug:b.slug}).catch(()=>null)};
 async function printSigned(){if(!$('agBody').innerHTML&&B)await renderAgreement(B);$('agSig').innerHTML=sigHTML(B);document.body.classList.add('printCopy');$('ag').classList.remove('hide');$('ag').open=true;setTimeout(()=>{print();document.body.classList.remove('printCopy')},80)}
 function printAg(){$('ag').open=true;setTimeout(()=>print(),50)}
 function agText(){const d=$('ag'),o=d.open,h=d.classList.contains('hide');d.classList.remove('hide');d.open=true;const t=$('agHead').innerText+'\n\n'+$('agBody').innerText+'\n\nThis agreement is valid exclusively for the wedding of '+B.couple+'.';d.open=o;if(h)d.classList.add('hide');return t}
@@ -289,6 +292,7 @@ function awaiting(m){
 }
 async function pay(m){
   m=m||payMethods()[0];
+  if(window.jrTrack)jrTrack('pay_click',{method:m,amount:B.retainer_usd||300,what:'retainer'});
   const em=$('em').value.trim();
   if(!$('n1').value.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){alert('Please add your name and a valid email.');$('n1').focus();return}
   if($('ph').value.replace(/\D/g,'').length<7){alert('Please add your WhatsApp or phone number.');$('ph').focus();return}
