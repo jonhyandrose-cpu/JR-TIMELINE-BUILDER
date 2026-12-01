@@ -10,7 +10,7 @@ body:has(#app .sd){background:#fff}body:has(#app .sd) #jrHomeLink{display:none!i
 .sdTop{display:flex;align-items:center;justify-content:space-between;padding:4px 0 14px;border-bottom:.5px solid var(--hl)}
 .sdBrand{display:flex;align-items:center;gap:10px}.sdName1,.sdEdName{font-size:17px;font-weight:500;letter-spacing:-.02em;color:#111}
 .sdMark{flex:0 0 auto;width:30px;height:30px;color:#fff!important;border-radius:50%;background:var(--ink);color:#fff;font-size:10px;letter-spacing:.05em;display:grid;place-items:center}
-.sdNav{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--g)}
+.sdNav{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--g)}.sdRef{font:inherit;font-size:13px;border:1px solid var(--hl);background:#fff;border-radius:12px;padding:6px 12px;cursor:pointer;color:var(--ink)}.sdRef.spin{opacity:.5}@media(max-width:520px){.sdRef span{display:none}}
 .sd .sdNew{background:var(--ink);color:#fff;border-radius:999px;padding:7px 13px;font-size:12px}
 .sdTitle h1{font:500 44px/1 inherit;font-family:inherit;letter-spacing:-.045em;margin:0}
 .sdBy{font-size:12px;letter-spacing:.16em;color:var(--g);margin-top:12px}
@@ -182,7 +182,7 @@ function render(month){
 
   const chip=(v,t)=>'<button class="sdChip'+(month===v?' on':'')+'" data-month="'+E(v)+'">'+E(t)+'</button>';
   app.innerHTML='<div class="sd"><input type="hidden" id="jrMonthFilter" value="'+E(month)+'"><div id="count" hidden></div>'+
-   '<div class="sdTop"><div class="sdBrand"><a class="sdMark" href="https://the-studio-jr.vercel.app/" aria-label="The Studio JR"><img src="/jr-monogram-ink.png?v=1" alt="Jonhy &amp; Rose"></a><span class="sdName1">Timeline Builder</span></div><div class="sdNav"><a href="https://the-studio-jr.vercel.app/finanzas">Finanzas</a><button class="sdNew" data-new="1">+ New</button></div></div><div style="height:22px"></div>'+hero+
+   '<div class="sdTop"><div class="sdBrand"><a class="sdMark" href="https://the-studio-jr.vercel.app/" aria-label="The Studio JR"><img src="/jr-monogram-ink.png?v=1" alt="Jonhy &amp; Rose"></a><span class="sdName1">Timeline Builder</span></div><div class="sdNav"><button class="sdRef" type="button" onclick="this.classList.add(\'spin\');location.reload()" title="Actualizar todo">↻ <span>Actualizar</span></button><a href="https://the-studio-jr.vercel.app/finanzas">Finanzas</a><button class="sdNew" data-new="1">+ New</button></div></div><div style="height:22px"></div>'+hero+
    '<div class="sdStats"><button data-month=""><b>'+up.length+'</b><small>Upcoming</small></button><button data-month=""><b>'+conf+'</b><small>Confirmed</small></button><button data-month="__await"><b>'+wait+'</b><small>Not confirmed</small></button></div>'+
    '<div class="sdLbl">Shortcuts</div><div><button class="sdSc" data-pdf="1"><span>New from questionnaire</span><em>PDF →</em></button><button class="sdSc" data-month="__await"><span>Not confirmed yet</span><em>'+wait+' →</em></button><button class="sdSc" data-alerts="1"><span>Light alerts</span><em class="'+(alerts?'bad':'')+'">'+(lightBusy&&!alerts?'…':alerts)+' →</em></button><a class="sdSc" href="https://the-studio-jr.vercel.app/finanzas"><span>Finanzas</span><em>→</em></a></div>'+
    '<div class="sdChips">'+chip('','All')+chip(mk(T),short(mk(T))+' · Now')+upMonths.filter(m=>m!==mk(T)).map(m=>chip(m,short(m))).join('')+(past.length?chip('__past','Past'):'')+'</div>'+
