@@ -31,6 +31,7 @@ const CSS=`
 .qQ .hint{font-size:12px;color:var(--muted);margin:-2px 0 6px}
 .qBar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--paper) 30%);padding:18px 0 calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px}
 ul.incl{margin:8px 0 0;padding-left:18px;color:#3c3934;font-size:15px}ul.incl li{margin:4px 0}
+.pdfView{border:1px solid #e6e0d6;border-radius:12px;overflow:hidden;background:#f4f1ec;height:70vh;min-height:420px;-webkit-overflow-scrolling:touch;overflow-y:auto}.pdfView iframe{width:100%;height:100%;border:0;display:block}
 .ptSaved{font-size:12px;color:var(--muted);text-align:center}
 .sigPair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .sigPair .sigbox+.sigbox{margin-top:0}
@@ -92,6 +93,8 @@ function incl(){const l=String(P.package_details||'').split('\n').map(x=>x.repla
 function inclCard(){const h=incl();return h?'<div class="card" style="margin-top:14px"><div class="num" style="margin-bottom:2px">What\'s included</div><b style="font-family:\'Cormorant Garamond\',serif;font-weight:400;font-size:26px">'+esc(P.package_name||'')+'</b>'+h+'</div>':''}
 function dueDate(){return isS()?wd():addDays(wd(),-30)}
 function onFile(){return !signed()&&!!P.contract_url}
+function isPdf(){return /\/storage\/v1\/object\/public\/contracts\//.test(String(P.contract_url||''))}
+function pdfDl(){return P.contract_url+'?download='+encodeURIComponent('Jonhy & Rose Agreement - '+(P.couple||'')+'.pdf')}
 function qImported(){const a=(P.questionnaire&&P.questionnaire.answers)||{};return qDone()&&!Object.keys(a).some(k=>/^q\d+$/.test(k))}
 let editQ=false;
 
@@ -128,10 +131,10 @@ function home(){
   const days=Math.ceil((wd()-new Date())/864e5);
   const due=addDays(wd(),-30),qd=addDays(wd(),-90);
   const invSt=bal()<=0?['Paid','ok']:['Balance '+usd(bal()).replace(' USD',''),'due'];
-  if(isS())return '<div class="ptMenu">'+item('invoice','$','Invoice',bal()>0?'Balance due by your session day':'Paid in full · thank you',invSt[0],invSt[1])+(P.contract_url||signed()?item('contract','§','Contract',signed()?'Signed':'Your agreement on file','On file','ok'):'')+'</div>'+inclCard()+'<div style="margin-top:14px">'+calCard()+'</div>';
+  if(isS())return '<div class="ptMenu">'+item('invoice','$','Invoice',bal()>0?'Balance due by your session day':'Paid in full · thank you',invSt[0],invSt[1])+(P.contract_url||signed()?item('contract','§','Contract',signed()?'Signed':isPdf()?'Signed · view or download PDF':'Your agreement on file',isPdf()?'Signed':'On file','ok'):'')+'</div>'+inclCard()+'<div style="margin-top:14px">'+calCard()+'</div>';
   return '<div class="ptMenu">'+
     item('invoice','$','Invoice',bal()>0?'Balance due '+dfmt(due):'Paid in full · thank you',invSt[0],invSt[1])+
-    item('contract','§','Contract',signed()?'Signed '+dfmt(new Date(P.signed_at)):onFile()?'Your agreement on file':'Read and sign your agreement',signed()?'Signed':onFile()?'On file':'To sign',signed()||onFile()?'ok':'due')+
+    item('contract','§','Contract',signed()?'Signed '+dfmt(new Date(P.signed_at)):onFile()?(isPdf()?'Signed · view or download PDF':'Your agreement on file'):'Read and sign your agreement',signed()?'Signed':onFile()?(isPdf()?'Signed':'On file'):'To sign',signed()||onFile()?'ok':'due')+
     item('questionnaire','?','Questionnaire',qDone()?'Received '+dfmt(new Date(P.questionnaire.submitted_at))+' · you can update it':'Best around '+dfmt(qd),qDone()?'Received':'Pending',qDone()?'ok':'')+
     item('timeline','◷','Timeline',P.timeline_slug?'Your photography timeline':'We build it with your questionnaire',P.timeline_slug?'Ready':'Soon',P.timeline_slug?'ok':'')+
   '</div>'+inclCard()+'<div style="margin-top:14px">'+calCard()+'</div>';
@@ -152,6 +155,7 @@ function invoice(){
   '</div>';
 }
 function contract(){
+  if(onFile()&&isPdf())return back()+'<div class="sec" style="margin-top:12px"><div class="num">Contract</div><h2>Your signed agreement</h2><div class="card"><p style="margin:0 0 14px">This is the agreement you signed when you booked your date with us. You can read it right here or download a copy for your records.</p><div class="pdfView"><iframe src="'+esc(P.contract_url)+'#view=FitH" title="Your signed agreement" loading="lazy"></iframe></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn" href="'+esc(pdfDl())+'">Download PDF</a><a class="btn light" href="'+esc(P.contract_url)+'" target="_blank" rel="noopener">Open full screen</a></div></div></div>';
   if(onFile()&&P.contract_url==='on_file')return back()+'<div class="sec" style="margin-top:12px"><div class="num">Contract</div><h2>Your agreement</h2><div class="card"><p style="margin:0 0 14px">Your agreement was completed when you booked your date, and it\'s safely on file with us. Need a copy? Just ask and we\'ll send it right over.</p><a class="btn light" href="mailto:jonhyandrose@gmail.com?subject='+encodeURIComponent('Copy of our agreement · '+P.couple)+'">Request a copy</a></div></div>';
   if(onFile())return back()+'<div class="sec" style="margin-top:12px"><div class="num">Contract</div><h2>Your agreement</h2><div class="card"><p style="margin:0 0 14px">Your agreement was completed when you booked your date, and it lives in your client account with us. You can read or download it there anytime.</p><a class="btn" href="'+esc(P.contract_url)+'" target="_blank" rel="noopener">Open your agreement</a></div></div>';
   return back()+'<div class="sec" style="margin-top:12px"><div class="num">Contract</div><h2>Your agreement</h2>'+
