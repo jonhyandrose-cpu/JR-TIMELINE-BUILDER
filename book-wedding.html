@@ -64,7 +64,7 @@ input{width:100%;margin-top:6px;padding:13px 14px;border:1px solid var(--line);b
   <div class="sec"><div class="num">01 · Your day</div><h2>Tell us about you</h2>
     <div class="card f">
       <div class="two"><label>Your first name<input id="n1" autocomplete="given-name"></label><label>Your partner's first name<input id="n2"></label></div>
-      <label>Email<input id="em" type="email" autocomplete="email" inputmode="email"></label>
+      <div class="two"><label>Email<input id="em" type="email" autocomplete="email" inputmode="email"></label><label>WhatsApp or phone<input id="ph" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 555 123 4567"></label></div>
       <div class="two"><label>Wedding date<input id="dt" type="date"></label><label>Venue or hotel<input id="vn" placeholder="e.g. SLS Playa Mujeres"></label></div>
     </div>
   </div>
@@ -102,10 +102,11 @@ async function applyCode(silent){const p=sel(),c=$('cd').value.trim(),m=$('cdMsg
 async function go(){
   const p=sel(),n1=$('n1').value.trim(),n2=$('n2').value.trim(),em=$('em').value.trim(),dt=$('dt').value,vn=$('vn').value.trim();$('err').textContent='';
   if(!n1||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('err').textContent='Please add your name and a valid email.';$('n1').focus();return}
+  const ph=$('ph').value.trim();if(ph.replace(/\D/g,'').length<7){$('err').textContent='Please add your WhatsApp or phone number.';$('ph').focus();return}
   if(!dt){$('err').textContent='Please choose your wedding date.';$('dt').focus();return}
   if(!p){$('err').textContent='Please choose your collection.';return}
   const b=$('go');b.disabled=true;b.textContent='One moment…';
-  try{const r=await rpc('create_wedding_booking_web',{p_package:p.key,p_date:dt,p_venue:vn,p_name1:n1,p_name2:n2,p_email:em,p_code:CODE?$('cd').value.trim():null});
+  try{const r=await rpc('create_wedding_booking_web',{p_package:p.key,p_date:dt,p_venue:vn,p_name1:n1,p_name2:n2,p_email:em,p_phone:ph,p_code:CODE?$('cd').value.trim():null});
     location.href='/'+encodeURIComponent(r.slug);
   }catch(e){$('err').textContent=e.message||'Something went wrong. Please try again.';b.disabled=false;b.textContent='Continue'}
 }
