@@ -401,6 +401,7 @@ async function openSend(){
   const T=templates(d,L,url);let cur=(L&&L.reason==='ok'&&L.status!=='ok')?'light':'ready';
   const m=document.createElement('div');m.className='jrX-modal';
   m.innerHTML='<div class="jrX-sheet"><div class="eyebrow">Send to couple</div><h3>'+E(d.couple_name||'Timeline')+'</h3>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>To</label><input id="jrXTo" type="email" placeholder="Buscando su correo…"></div><div><label>CC</label><input id="jrXCc" type="email" placeholder="(opcional)"></div></div>'+
     '<div class="jrX-tabs"><button data-t="ready">Timeline ready</button><button data-t="light">Wedding light</button></div>'+
     '<div id="jrXHint" class="muted" style="font-size:12.5px"></div>'+
     '<label id="jrXLightWrap" style="display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;color:#191816;font-weight:500;cursor:pointer"><input type="checkbox" id="jrXLightPara" checked style="width:20px;height:20px;accent-color:#191816"> Include the light message</label>'+
@@ -418,7 +419,10 @@ async function openSend(){
   const setT=t=>{cur=t;subj.value=T[t].subject;bod.value=t==='ready'?withPara(T.ready.body,lp.checked):T[t].body;lw.style.display=(t==='ready'&&T.ready.lightPara)?'flex':'none';m.querySelectorAll('.jrX-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
     hint.textContent=t==='light'?'Para cuando hay un tema con el sol. Edita lo que quieras antes de enviar.':(L&&L.status&&L.status!=='ok'?'Ojo: la revisión de luz marca que falta luz. Considera la plantilla "Wedding light".':'La luz alcanza: esta es la plantilla recomendada.');upd()};
   const payEl=m.querySelector('#jrXPay'),payLbl=m.querySelector('#jrXPayLabel'),payOn=m.querySelector('#jrXPayOn'),payBox=m.querySelector('#jrXPayBox');const payUrl=()=>payOn.checked?clean(payEl.value):'';const payTxt=()=>payUrl()?'\n\n'+(clean(payLbl.value)||'Make a payment')+': '+payUrl():'';
-  const upd=()=>{const plain=bod.value+'\n\nView your timeline: '+url+payTxt();m.querySelector('[data-x="wa"]').href='https://wa.me/?text='+encodeURIComponent(plain);m.querySelector('[data-x="mail"]').href='mailto:?subject='+encodeURIComponent(subj.value)+'&body='+encodeURIComponent(plain)};
+  const toEl=m.querySelector('#jrXTo'),ccEl=m.querySelector('#jrXCc');
+  const upd=()=>{const plain=bod.value+'\n\nView your timeline: '+url+payTxt();m.querySelector('[data-x="wa"]').href='https://wa.me/?text='+encodeURIComponent(plain);m.querySelector('[data-x="mail"]').href='mailto:'+encodeURIComponent(clean(toEl.value)).replace(/%40/g,'@').replace(/%2C/gi,',')+'?'+(clean(ccEl.value)?'cc='+encodeURIComponent(clean(ccEl.value))+'&':'')+'subject='+encodeURIComponent(subj.value)+'&body='+encodeURIComponent(plain)};
+  toEl.oninput=upd;ccEl.oninput=upd;
+  coupleEmail(st).then(r=>{if(!document.body.contains(m))return;if(r&&r.to){if(!toEl.value)toEl.value=r.to;if(!ccEl.value&&r.cc)ccEl.value=r.cc}else toEl.placeholder='Escribe su correo';upd()});
   subj.oninput=upd;bod.oninput=upd;payEl.oninput=upd;payLbl.oninput=upd;payOn.onchange=()=>{payBox.style.display=payOn.checked?'block':'none';upd();if(payOn.checked)payEl.focus()};
   {const pre=clean(S()?.client_view?.pay_url||'');if(pre&&!(S()?.client_view?.paid)){payEl.value=pre;payOn.checked=true;payBox.style.display='block'}}
   m.querySelectorAll('.jrX-tabs button').forEach(b=>b.onclick=()=>setT(b.dataset.t));
@@ -431,11 +435,25 @@ async function openSend(){
     if(k==='email'){e.preventDefault();const html=emailHTML(d,bod.value,url,payUrl(),clean(payLbl.value)),plain=bod.value+'\n\nView your timeline: '+url+payTxt();
       try{if(window.ClipboardItem&&navigator.clipboard?.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);toast('Email copied · paste it in Gmail')}
           else{await navigator.clipboard.writeText(plain);toast('Text copied (design not supported here)')}}catch(_){prompt('Copy:',plain)}
+      openGmailTo(clean(toEl.value),clean(ccEl.value),subj.value);
       return}
   });
   setT(cur);
 }
 
+
+/* ---------- Correo de la pareja (desde Finanzas) y Gmail listo ---------- */
+function wDateISO(t){t=String(t||'').trim();let m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  if(m){let y=+m[3];if(y<100)y+=2000;return y+'-'+String(m[1]).padStart(2,'0')+'-'+String(m[2]).padStart(2,'0')}
+  m=t.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];
+  const d=new Date(t.replace(/(\d)(st|nd|rd|th)\b/gi,'$1'));if(isNaN(d))return null;
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+async function coupleEmail(st){const iso=wDateISO(st&&st.wedding_date);if(!iso)return null;
+  try{const r=await fetch(API.replace(/\/wedding_timelines$/,'')+'/rpc/studio_couple_email',{method:'POST',headers:{...headers(),'Content-Type':'application/json'},body:JSON.stringify({p_date:iso,p_names:st.couple_name||''})});
+    return r.ok?await r.json():null}catch(e){return null}}
+function openGmailTo(to,cc,su){const q=(k,v)=>v?k+'='+encodeURIComponent(v):'';
+  if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){location.href='googlegmail://co?'+[q('to',to),q('cc',cc),q('subject',su)].filter(Boolean).join('&');return}
+  window.open('https://mail.google.com/mail/?authuser=jonhyandrose@gmail.com&view=cm&fs=1&'+[q('to',to),q('cc',cc),q('su',su)].filter(Boolean).join('&'),'_blank')}
 
 /* ---------- Light plans A · B · C ---------- */
 const PK=['A','B','C'];
