@@ -184,7 +184,7 @@ async function respond(slug,status,comment,box,isPreview){
   try{
     const r=await fetch(API.replace(/\/wedding_timelines$/,'')+'/rpc/respond_timeline',{method:'POST',headers:{...headers(),'Content-Type':'application/json'},body:JSON.stringify({p_slug:slug,p_status:status,p_comment:comment||null})});
     if(!r.ok)throw new Error('rpc');
-    const msg={accepted:'Thank you! Your timeline is confirmed. Jonhy & Rose have been notified.',changes_requested:'Got it! We received your note and will update your timeline soon.',light_accepted:'Wonderful! We\'ll adjust your timeline and share the update on this same link.',light_discuss:'Of course. We\'ll reach out to talk it through.',plan_A:'Plan A it is! We\'ll update your timeline and let you know.',plan_B:'Plan B it is! We\'ll confirm the time with your venue and update your timeline.',plan_C:'Perfect, we\'ll keep your current timeline. Photos after sunset will use flash.'}[status];
+    const msg={accepted:'Thank you! Your timeline is confirmed. Jonhy & Rose have been notified.',changes_requested:'Got it! We received your note and will update your timeline soon.',light_accepted:'Wonderful! We\'ll adjust your timeline and share the update on this same link.',light_discuss:'Of course. We\'ll reach out to talk it through.',plan_A:'First look it is! We\'ll update your timeline and let you know.',plan_B:'An earlier ceremony it is! We\'ll confirm the time with your venue and update your timeline.',plan_C:'Perfect, we\'ll keep your current timeline. Photos after sunset will use flash.'}[status];
     box.innerHTML='<div class="jrX-done">'+E(msg)+'</div>';
   }catch(e){
     const body=(status==='accepted'?'Hi Jonhy & Rose! Our timeline looks perfect.':status==='light_accepted'?'Hi Jonhy & Rose! Your light suggestion sounds good to us.':'Hi Jonhy & Rose! About our timeline:')+(comment?'\n\n'+comment:'')+'\n\n'+location.href;
@@ -439,6 +439,8 @@ async function openSend(){
 
 /* ---------- Light plans A · B · C ---------- */
 const PK=['A','B','C'];
+/* Guardado: A = first look, B = ceremonia antes, C = mantener. Se muestran como A mantener · B first look · C ceremonia antes. */
+const DL={C:'A',A:'B',B:'C'};
 /* Plan B siempre sale del timeline actual: mismas filas, todo N minutos antes. */
 const cerIdx=rows=>(rows||[]).findIndex(r=>/ceremony/i.test(String(r.item||'').split('\n')[0])&&!/prep|freshen|after/i.test(String(r.item||'').split('\n')[0]));
 function bShift(P,rows){const b=P&&P.B;if(!b)return 60;if(+b.shift>0)return +b.shift;
@@ -447,8 +449,9 @@ function liveB(P,rowsIn){const b=P&&P.B;if(!b)return b;const rows=(rowsIn||[]).f
   const d=bShift(P,rows),ci=cerIdx(rows),cer=ci>=0?toMin(rows[ci].time):null;
   const out=rows.map(r=>{const m=toMin(r.time);return{time:m==null?r.time:fmtT(m-d),item:String(r.item||'').split('\n')[0].trim()}});
   const auto=!b.blurb||/^Moving the ceremony/.test(b.blurb);
-  return Object.assign({},b,{shift:d,rows:out,title:cer!=null?'Ceremony at '+fmtMin(cer-d):(b.title||'Earlier ceremony'),
-    blurb:auto?'Moving the ceremony '+(d===60?'one hour':d+' minutes')+' earlier gives you more natural light for your photos. Needs confirmation from your venue.':b.blurb})}
+  const auto2=auto||/^Your ceremony moves|^Everything moves/.test(b.blurb||'');
+  return Object.assign({},b,{shift:d,rows:out,title:'Ceremony '+d+' min earlier',
+    blurb:auto2?(cer!=null?'Your ceremony moves to '+fmtMin(cer-d)+' ('+d+' minutes earlier) and the rest of your day moves with it, so you get more natural light. Needs confirmation from your venue.':'Everything moves '+d+' minutes earlier for more natural light. Needs confirmation from your venue.'):b.blurb})}
 function livePlans(x){const P=x&&x.client_view&&x.client_view.plans;if(!P||!P.B)return P;return Object.assign({},P,{B:liveB(P,x.timeline)})}
 function plansOn(x){const p=livePlans(x);return !!(p&&p.enabled&&PK.some(k=>p[k]&&p[k].on!==false&&(p[k].rows||[]).length))}
 function plansBlock(x,isPreview,L){
@@ -460,15 +463,16 @@ function plansBlock(x,isPreview,L){
   const note=cleanML(P.note)||auto;
   let body;
   if(chosen&&!isPreview&&!PV&&P[chosen]){
-    body=chosen==='C'?'<div class="jrX-done">You\'re keeping your current timeline ✓. Photos after sunset will use flash.</div>'
-      :'<div class="jrX-done">You chose <b>'+chosen+' · '+E(P[chosen].title)+'</b>. We\'ll update your timeline here and let you know.</div>';
+    body=chosen==='C'?'<div class="jrX-done">You chose <b>A · keep your timeline</b> ✓. Photos after sunset will use flash.</div>'
+      :'<div class="jrX-done">You chose <b>'+DL[chosen]+' · '+E(P[chosen].title)+'</b>. We\'ll update your timeline here and let you know.</div>';
   }else{
     const cards=['A','B'].filter(k=>P[k]&&P[k].on!==false&&(P[k].rows||[]).length).map(k=>{const p=P[k];
       return '<div class="jrX-plan sm" data-pk="'+k+'">'+
-        '<div class="jrX-pt"><b>'+k+'</b> <span class="jrX-ptt">'+E(p.title||'')+'</span>'+(k==='A'?' <i class="jrX-rec">Recommended</i>':'')+'</div>'+(p.blurb?'<p class="jrX-pb">'+E(p.blurb)+'</p>':'')+
+        '<div class="jrX-pt"><b>'+DL[k]+'</b> <span class="jrX-ptt">'+E(p.title||'')+'</span>'+(k==='A'?' <i class="jrX-rec">Recommended</i>':'')+'</div>'+(p.blurb?'<p class="jrX-pb">'+E(p.blurb)+'</p>':'')+
         '<details><summary>View this timeline</summary><div class="jrX-pr">'+(p.rows||[]).map((r,i)=>'<div data-i="'+i+'"><span>'+E(r.time)+'</span><em>'+E(String(r.item||'').split('\n')[0])+'</em></div>').join('')+'</div></details>'+
-        '<button class="jrX-sbtn" data-resp="plan_'+k+'">I\'d prefer '+k+'</button></div>'}).join('');
-    body='<div class="jrX-plansGrid">'+cards+'</div><div class="jrX-btns" style="margin-top:16px"><button class="jrX-btn" data-resp="plan_C">Keep my current timeline</button></div>';
+        '<button class="jrX-sbtn" data-resp="plan_'+k+'">I\'d prefer '+DL[k]+'</button></div>'}).join('');
+    const keep='<div class="jrX-plan sm"><div class="jrX-pt"><b>A</b> <span>Keep my timeline</span></div><p class="jrX-pb">Your timeline stays exactly as it is above. Photos after sunset'+(L&&L.sunset!=null?' ('+fmtMin(L.sunset)+')':'')+' will use flash.</p><button class="jrX-sbtn" data-resp="plan_C">I\'ll keep my timeline</button></div>';
+    body='<div class="jrX-plansGrid">'+keep+cards+'</div>';
   }
   return '<section class="publicSection jrX-plansSec"><h2>A note about your light</h2><p class="jrX-msg jrX-pnote" style="margin-top:0">'+E(note)+'</p><div class="jrX-plans">'+body+'</div></section>';
 }
@@ -504,17 +508,17 @@ function renderPlansEditor(box){
   const cv=plansState();if(!cv)return;const P=cv.plans;
   const st=S(),ch=/^plan_[ABC]$/.test(String(st?.client_status||''))?st.client_status.slice(5):null;
   let h='<label style="display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer"><input type="checkbox" id="jrPOn" style="width:20px;height:20px;accent-color:#191816"'+(P&&P.enabled?' checked':'')+'> Que la pareja elija un plan de luz (A · B · C)</label>';
-  if(ch==='C')h+='<div class="jrX-done" style="margin-top:12px">La pareja eligió <b>C · mantener su timeline actual</b> ✓. No hay nada que cambiar.</div>';
-  else if(ch&&P&&P[ch])h+='<div class="jrX-done" style="margin-top:12px">La pareja eligió <b>'+ch+' · '+E(P[ch].title)+'</b>. <button type="button" class="jrX-mini" data-papply="'+ch+'">Aplicar al timeline</button></div>';
+  if(ch==='C')h+='<div class="jrX-done" style="margin-top:12px">La pareja eligió <b>A · mantener su timeline</b> ✓. No hay nada que cambiar.</div>';
+  else if(ch&&P&&P[ch])h+='<div class="jrX-done" style="margin-top:12px">La pareja eligió <b>'+DL[ch]+' · '+E(ch==='B'?liveB(P,st&&st.timeline).title:P[ch].title)+'</b>. <button type="button" class="jrX-mini" data-papply="'+ch+'">Aplicar al timeline</button></div>';
   if(P&&P.enabled){
     if(box.dataset.tab==='C')box.dataset.tab='A';
-    h+='<div class="jrP-tabs">'+['A','B'].map(k=>'<button type="button" data-ptab="'+k+'"'+(box.dataset.tab===k?' class="on"':'')+'>'+k+(P[k]&&P[k].on===false?' (off)':'')+'</button>').join('')+'<button type="button" data-pregen>↻ Rehacer desde mi timeline</button></div>'+
-      '<p style="font-size:12.5px;color:#6f6a63;margin:8px 0 0">C · <b>Mantener su timeline actual</b> = el timeline que armaste arriba. No se edita aquí: la pareja solo ve el botón "Keep my current timeline".</p>';
+    h+='<div class="jrP-tabs">'+['A','B'].map(k=>'<button type="button" data-ptab="'+k+'"'+(box.dataset.tab===k?' class="on"':'')+'>'+DL[k]+' · '+(k==='A'?'First look':'Ceremonia antes')+(P[k]&&P[k].on===false?' (off)':'')+'</button>').join('')+'<button type="button" data-pregen>↻ Rehacer desde mi timeline</button></div>'+
+      '<p style="font-size:12.5px;color:#6f6a63;margin:8px 0 0"><b>A · Mantener</b> = tu timeline actual (el de arriba), aceptando flash después del atardecer. No se edita aquí. <b>B · First look</b> = recomendado, lo ajustas tú. <b>C · Ceremonia antes</b> = tu timeline actual movido los minutos que elijas.</p>';
     const k=box.dataset.tab||'A',p=P[k]||(P[k]={on:true,title:'',blurb:'',rows:[]});
     if(k==='B'){const lb=liveB(P,st&&st.timeline)||p,d=lb.shift||60;
       h+='<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:10px 0"><input type="checkbox" data-pf="on"'+(p.on!==false?' checked':'')+'> Mostrar este plan</label>'+
-        '<label style="display:flex;gap:10px;align-items:center;font-size:14px;margin:6px 0 10px">Adelantar la ceremonia <select data-pshift style="padding:8px 10px;border-radius:10px;border:1px solid #ddd;font:inherit">'+[15,30,45,60,75,90,120].map(m=>'<option value="'+m+'"'+(m===d?' selected':'')+'>'+(m<60?m+' min':m===60?'1 hora':(m/60)+' horas')+'</option>').join('')+(([15,30,45,60,75,90,120].includes(d))?'':'<option value="'+d+'" selected>'+d+' min</option>')+'</select></label>'+
-        '<p style="font-size:12.5px;color:#6f6a63;margin:0 0 8px">Se arma solo con tu timeline actual: los mismos renglones, todos '+d+' min antes. Si cambias tu timeline, este plan se actualiza solo.</p>'+
+        '<label style="display:flex;gap:10px;align-items:center;font-size:14px;margin:6px 0 10px">Adelantar la ceremonia <select data-pshift style="padding:8px 10px;border-radius:10px;border:1px solid #ddd;font:inherit">'+[30,45,60,90,120].map(m=>'<option value="'+m+'"'+(m===d?' selected':'')+'>'+(m<60?m+' min':m===60?'1 hora':(m/60)+' horas')+'</option>').join('')+(([30,45,60,90,120].includes(d))?'':'<option value="'+d+'" selected>'+d+' min</option>')+'</select></label>'+
+        '<p style="font-size:12.5px;color:#6f6a63;margin:0 0 8px">Se arma solo con tu timeline actual: los mismos renglones, todos '+d+' min antes. Si cambias tu timeline, este plan se actualiza solo. Para la pareja se llama <b>Ceremony '+d+' min earlier</b>.</p>'+
         '<div style="font-weight:600;font-size:14px;margin-bottom:4px">'+E(lb.title||'')+'</div>'+
         '<textarea class="jrP-in" data-pf="blurb" rows="2" placeholder="Una frase para la pareja">'+E(lb.blurb||'')+'</textarea>'+
         (lb.rows||[]).map(r=>'<div class="jrP-row" style="opacity:.85"><input value="'+E(r.time)+'" readonly><input value="'+E(r.item)+'" readonly></div>').join('');
@@ -541,7 +545,7 @@ function setupPlansEditor(){
     if(t.dataset.pr!=null)p.rows[+t.dataset.pr][t.dataset.pk]=t.value});
   box.addEventListener('click',e=>{const cv=plansState();const t=e.target.closest('button');if(!t)return;
     if(t.dataset.ptab){box.dataset.tab=t.dataset.ptab;renderPlansEditor(box);return}
-    if(t.dataset.pregen!=null){if(confirm('¿Rehacer los planes A y B desde tu timeline actual? Se pierden los cambios hechos a mano en los planes.')){regen().then(()=>renderPlansEditor(box))}return}
+    if(t.dataset.pregen!=null){if(confirm('¿Rehacer el plan B (first look) desde tu timeline actual? Se pierden los cambios hechos a mano en los planes.')){regen().then(()=>renderPlansEditor(box))}return}
     const p=cv.plans&&cv.plans[box.dataset.tab];
     if(t.dataset.pdel!=null&&p){p.rows.splice(+t.dataset.pdel,1);renderPlansEditor(box);return}
     if(t.dataset.padd!=null&&p){p.rows.push({time:'',item:''});renderPlansEditor(box);return}
@@ -601,7 +605,7 @@ function decorateDashboard(){
   document.querySelectorAll('.wedding').forEach(card=>{
     if(card.dataset.jrx)return;const btn=card.querySelector('[onclick^="openTimeline"]');if(!btn)return;
     const id=(btn.getAttribute('onclick').match(/'([^']+)'/)||[])[1];const x=A.find(t=>t.id===id);if(!x)return;card.dataset.jrx='1';
-    const map={accepted:['ok','Accepted ✓'],changes_requested:['warn','Changes requested'],light_accepted:['ok','Light plan ✓'],light_discuss:['warn','Wants to talk'],plan_A:['ok','Eligió A'],plan_B:['warn','Eligió B'],plan_C:['ok','Eligió C']};
+    const map={accepted:['ok','Accepted ✓'],changes_requested:['warn','Changes requested'],light_accepted:['ok','Light plan ✓'],light_discuss:['warn','Wants to talk'],plan_A:['ok','Eligió B · first look'],plan_B:['warn','Eligió C · ceremonia antes'],plan_C:['ok','Eligió A · mantener']};
     let s=map[x.client_status];
     if(!s&&x.client_view&&x.client_view.auto_draft&&!x.client_view.sent_at)s=['warn','Borrador · por enviar'];
     if(!s)return;
