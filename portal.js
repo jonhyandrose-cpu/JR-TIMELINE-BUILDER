@@ -165,7 +165,7 @@ function wiseCard(){const b=bal();if(b<=0)return '';
   const off=wiseOff(b),amt=b-off,a=usd(amt);
   return '<div class="wiseCard"><div class="wiseT">'+(off?'Save '+usd(off).replace(' USD','')+' paying with <span class="wiseW">Wise</span>':'Pay with <span class="wiseW">Wise</span>')+'</div>'+
    '<div class="wiseRow"><span>Your amount <b>'+a+'</b></span><button type="button" class="wiseCopy" onclick="JRPortal.copyAmt(this,\''+amt+'\')">Copy</button></div>'+
-   '<div class="wiseHow">Copy it, tap <a href="'+WISE_URL+'" target="_blank" rel="noopener">Pay with Wise</a> and paste it as the amount.</div></div>'}
+   '<div class="wiseHow">Copy it, tap <a href="'+WISE_URL+'" target="_blank" rel="noopener" onclick="window.jrTrack&&jrTrack(\'pay_click\',{method:\'wise\',amount:'+amt+',what:\'balance\'})">Pay with Wise</a> and paste it as the amount.</div></div>'}
 function invoice(){
   const pays=(P.payments||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const due=dueDate();
@@ -177,7 +177,7 @@ function invoice(){
   '<div class="row"><span>'+(isS()?'Session total':'Collection total')+'</span><span>'+usd(P.total_usd)+'</span></div>'+
   pays.map(p=>'<div class="row"><span>Paid '+dfmt(pdate(p.date))+(p.method?' · '+esc(p.method):'')+'</span><span>−'+usd(p.amount_usd)+'</span></div>').join('')+
   '<div class="big"><span>'+(bal()>0?(isS()?'Balance due by '+dfmt(due):'Balance due '+dfmt(due)):'Paid in full')+'</span><b>'+usd(bal()).replace(' USD','')+'</b></div></div>'+
-  (bal()>0?'<div class="payBox">'+(P.pay_url?'<a class="btn payNow" href="'+esc(P.pay_url)+'" target="_blank" rel="noopener">Pay now · '+usd(bal())+'</a><div class="lock">🔒 Secure checkout by Stripe · card, Apple Pay, Google Pay</div>':'')+wiseCard()+'</div>':'')+
+  (bal()>0?'<div class="payBox">'+(P.pay_url?'<a class="btn payNow" href="'+esc(P.pay_url)+'" target="_blank" rel="noopener" onclick="window.jrTrack&&jrTrack(\'pay_click\',{method:\'stripe\',amount:'+bal()+',what:\'balance\'})">Pay now · '+usd(bal())+'</a><div class="lock">🔒 Secure checkout by Stripe · card, Apple Pay, Google Pay</div>':'')+wiseCard()+'</div>':'')+
   (bal()>0&&!isS()?'<p style="color:var(--muted);font-size:14px;margin-top:16px">We\'ll send you a friendly reminder before the due date. You can pay any time before then.</p>'+calCard(['pay']):'')+
   '</div>';
 }
@@ -225,13 +225,14 @@ function questionnaire(){
 }
 function timeline(){
   return back()+'<div class="sec" style="margin-top:12px"><div class="num">Timeline</div><h2>Your photography timeline</h2>'+
-  (P.timeline_slug?'<div class="card"><p style="margin:0 0 14px">Your timeline is ready. Take a look, and tell us if it looks perfect or if you\'d like any changes.</p><a class="btn" href="'+SITE+'/?timeline='+encodeURIComponent(P.timeline_slug)+'">Open your timeline</a></div>':
+  (P.timeline_slug?'<div class="card"><p style="margin:0 0 14px">Your timeline is ready. Take a look, and tell us if it looks perfect or if you\'d like any changes.</p><a class="btn" href="'+SITE+'/?timeline='+encodeURIComponent(P.timeline_slug)+'" onclick="window.jrTrack&&jrTrack(\'open_timeline\')">Open your timeline</a></div>':
    '<div class="card"><p style="margin:0">We build your timeline from your questionnaire, around your ceremony time and the best light of the day. You\'ll find it right here about <b>2 months before your wedding</b>.</p>'+(qDone()?'':'<button class="btn light" type="button" style="margin-top:14px" onclick="JRPortal.go(\'questionnaire\')">Go to your questionnaire</button>')+'</div>')+
   '</div>';
 }
 function render(){
   const v=view,box=$('ptBody');
   box.innerHTML=({home,invoice,contract,questionnaire,timeline}[v]||home)();
+  if(window.jrTrack&&['invoice','contract','questionnaire','timeline'].includes(v))jrTrack('view_'+v);
   if(v==='contract')fillContract();
   window.scrollTo(0,v==='home'?0:$('ptBody').offsetTop-10);
 }
