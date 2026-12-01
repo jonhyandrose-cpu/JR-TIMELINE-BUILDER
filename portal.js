@@ -31,6 +31,7 @@ const CSS=`
 .qQ .hint{font-size:12px;color:var(--muted);margin:-2px 0 6px}
 .qBar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--paper) 30%);padding:18px 0 calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px}
 ul.incl{margin:8px 0 0;padding-left:18px;color:#3c3934;font-size:15px}ul.incl li{margin:4px 0}
+#signSheet{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center}.ssBack{position:absolute;inset:0;background:rgba(25,24,22,.45)}.ssCard{position:relative;background:var(--paper);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:26px 22px calc(26px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.2)}.ssCard p{color:#3c3934;font-size:15px;margin:0 0 18px;text-align:center}.ssIc{display:block;margin:0 auto 10px;border-radius:12px}.ssChk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#3c3934;margin:14px 0 12px;cursor:pointer}.ssChk input{width:20px;height:20px;margin-top:1px;accent-color:#191816;flex:none}#ssLaterGo:disabled{opacity:.45}@media(min-width:600px){#signSheet{align-items:center}.ssCard{border-radius:24px}}
 .payBox{margin-top:16px}.payNow{background:linear-gradient(135deg,#c9a77c,#b08a5c)!important;color:#191816!important;font-size:17px!important;font-weight:600;letter-spacing:.02em;padding:17px 20px!important;box-shadow:0 8px 22px rgba(176,138,92,.35);border:0!important}
 .wiseCard{margin-top:14px;background:#fff;border:1px solid #cfeeb6;border-radius:14px;padding:12px 14px;font-size:14px}.wiseT{font-size:14px;font-weight:500;color:#2b2925}.wiseW{font-weight:700;color:#163300;background:#9fe870;border-radius:5px;padding:0 5px;font-size:.92em}
 .wiseRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 4px}.wiseRow b{font-size:16px;font-weight:600;margin-left:4px}.wiseCopy{border:1px solid #163300;background:#fff;color:#163300;border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer}
@@ -245,6 +246,25 @@ function answers(){const a={};ALLQ.forEach(q=>{const k=q.k;let v='';
   else{const e=$(k);if(!e)return;v=e.value.trim()}
   if(v)a[k]=v});return a}
 function asText(a){return 'Answered Questions\n'+ALLQ.filter(q=>!q[7]||a[q.k]).map((q,i)=>'Q'+(i+1)+': '+q[0]+(a[q.k]?' '+a[q.k]:'')).join('\n')}
+function signSheet(){
+  if(isS()||signed()||onFile()||new URLSearchParams(location.search).get('studio'))return;
+  let k='jrLater_'+P.slug,t=0;try{t=Number(localStorage.getItem(k)||0)}catch(e){}
+  if(t&&Date.now()-t<48*36e5)return;
+  if((location.hash||'').slice(1)==='contract')return;
+  const d=document.createElement('div');d.id='signSheet';d.innerHTML='<div class="ssBack"></div><div class="ssCard" role="dialog" aria-label="Sign your agreement">'+
+   '<img src="/portal-icon-180.png?v=1" alt="" width="56" height="56" class="ssIc"><div class="num" style="text-align:center">One last step</div><h2 style="text-align:center;margin:4px 0 10px">Sign your agreement</h2>'+
+   '<p>Thank you, your date is reserved! The last step is to read and sign your wedding agreement. It only takes a minute and makes everything official.</p>'+
+   '<button class="btn" type="button" id="ssNow">Read &amp; sign now</button>'+
+   '<button class="btn light" type="button" id="ssLaterB" style="margin-top:10px">Read and sign later</button>'+
+   '<div id="ssLater" style="display:none"><label class="ssChk"><input type="checkbox" id="ssOk"><span>I understand that if my agreement isn\'t signed, I\'ll receive a friendly reminder by email every 48 hours until it is.</span></label>'+
+   '<button class="btn light" type="button" id="ssLaterGo" disabled>OK, I\'ll sign it later</button></div></div>';
+  document.body.appendChild(d);
+  const close=()=>d.remove();
+  $('ssNow').onclick=()=>{close();JRPortal.go('contract')};
+  $('ssLaterB').onclick=()=>{$('ssLaterB').style.display='none';$('ssLater').style.display='block'};
+  $('ssOk').onchange=()=>{$('ssLaterGo').disabled=!$('ssOk').checked};
+  $('ssLaterGo').onclick=()=>{try{localStorage.setItem(k,String(Date.now()))}catch(e){}if(API.signLater)API.signLater(P);close()};
+}
 const JRPortal={
   start(p,api){P=p;API=api;css();try{document.title=(isS()?'Your session':'Our wedding')+' · Jonhy & Rose'}catch(e){}
     $('cTitle').textContent=P.couple;
@@ -252,7 +272,7 @@ const JRPortal={
     $('cMeta').innerHTML=dfmt(wd())+(P.session_time?' · '+esc(P.session_time):'')+(P.venue?'<br>'+esc(P.venue):'')+(days>0?'<div class="count">'+days+'</div><div class="cu">days to go</div>':'');
     $('loading').classList.add('hide');$('main').classList.add('hide');$('done').classList.add('hide');document.querySelector('main.wrap').style.display='none';
     let w=$('portal');if(!w){w=document.createElement('main');w.id='portal';w.className='pt';w.innerHTML='<div id="ptBody"></div><div class="sign"><div class="name">Looking forward to your day,</div><small>JONHY &amp; ROSE</small></div>';document.querySelector('main.wrap').after(w)}
-    view=(location.hash||'#home').slice(1);render();
+    view=(location.hash||'#home').slice(1);render();setTimeout(signSheet,600);
     window.onhashchange=()=>{view=(location.hash||'#home').slice(1);render()};
   },
   go(v){if(('#'+v)===location.hash||(v==='home'&&!location.hash)){view=v;render()}else location.hash=v==='home'?'':v;if(v==='home'&&!location.hash){view='home';render()}},
