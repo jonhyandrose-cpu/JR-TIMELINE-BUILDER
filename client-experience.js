@@ -401,7 +401,8 @@ async function openSend(){
   const T=templates(d,L,url);let cur=(L&&L.reason==='ok'&&L.status!=='ok')?'light':'ready';
   const m=document.createElement('div');m.className='jrX-modal';
   m.innerHTML='<div class="jrX-sheet"><div class="eyebrow">Send to couple</div><h3>'+E(d.couple_name||'Timeline')+'</h3>'+
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>To</label><input id="jrXTo" type="email" placeholder="Buscando su correo…"></div><div><label>CC</label><input id="jrXCc" type="email" placeholder="(opcional)"></div></div>'+
+    '<label>To</label><div style="display:flex;gap:8px"><input id="jrXTo" type="email" placeholder="Buscando su correo…" style="flex:1"><button type="button" class="jrX-mini" data-cpy="jrXTo">Copiar</button></div>'+
+    '<label>CC</label><div style="display:flex;gap:8px"><input id="jrXCc" type="email" placeholder="(no tiene)" style="flex:1"><button type="button" class="jrX-mini" data-cpy="jrXCc">Copiar</button></div>'+
     '<div class="jrX-tabs"><button data-t="ready">Timeline ready</button><button data-t="light">Wedding light</button></div>'+
     '<div id="jrXHint" class="muted" style="font-size:12.5px"></div>'+
     '<label id="jrXLightWrap" style="display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;color:#191816;font-weight:500;cursor:pointer"><input type="checkbox" id="jrXLightPara" checked style="width:20px;height:20px;accent-color:#191816"> Include the light message</label>'+
@@ -428,6 +429,7 @@ async function openSend(){
   m.querySelectorAll('.jrX-tabs button').forEach(b=>b.onclick=()=>setT(b.dataset.t));
   m.addEventListener('click',async e=>{
     if(e.target===m){m.remove();return}
+    const cp=e.target.closest('[data-cpy]');if(cp){const v=clean(m.querySelector('#'+cp.dataset.cpy).value);if(v){try{await navigator.clipboard.writeText(v);cp.textContent='✓ Copiado';setTimeout(()=>cp.textContent='Copiar',1400)}catch(_){prompt('Copy:',v)}}return}
     const a=e.target.closest('[data-x]');if(!a)return;const k=a.dataset.x;
     if(k!=='close')markSent();
     if(k==='close'){m.remove();return}
@@ -435,7 +437,6 @@ async function openSend(){
     if(k==='email'){e.preventDefault();const html=emailHTML(d,bod.value,url,payUrl(),clean(payLbl.value)),plain=bod.value+'\n\nView your timeline: '+url+payTxt();
       try{if(window.ClipboardItem&&navigator.clipboard?.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);toast('Email copied · paste it in Gmail')}
           else{await navigator.clipboard.writeText(plain);toast('Text copied (design not supported here)')}}catch(_){prompt('Copy:',plain)}
-      openGmailTo(clean(toEl.value),clean(ccEl.value),subj.value);
       return}
   });
   setT(cur);
