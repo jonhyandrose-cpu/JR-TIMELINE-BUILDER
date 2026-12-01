@@ -284,9 +284,9 @@ function setupPreviewEdit(card,x){
   // light plans: title, line and rows are editable
   card.querySelectorAll('.jrX-plan[data-pk]').forEach(pc=>{const k=pc.dataset.pk;const P=()=>S()?.client_view?.plans?.[k];
     const d=pc.querySelector('details');if(d)d.open=true;
-    const t=pc.querySelector('.jrX-ptt');if(t)editable(t,v=>{const p=P();if(p)p.title=v});
+    const t=k==='B'?null:pc.querySelector('.jrX-ptt');if(t)editable(t,v=>{const p=P();if(p)p.title=v});
     const b=pc.querySelector('.jrX-pb');if(b)editable(b,v=>{const p=P();if(p)p.blurb=v});
-    pc.querySelectorAll('.jrX-pr [data-i]').forEach(r=>{const i=+r.dataset.i;const tm=r.querySelector('span'),it=r.querySelector('em');
+    if(k!=='B')pc.querySelectorAll('.jrX-pr [data-i]').forEach(r=>{const i=+r.dataset.i;const tm=r.querySelector('span'),it=r.querySelector('em');
       if(tm)editable(tm,v=>{const p=P();if(p&&p.rows[i])p.rows[i].time=v});
       if(it)editable(it,v=>{const p=P();if(p&&p.rows[i])p.rows[i].item=v});});});
 }
@@ -439,10 +439,21 @@ async function openSend(){
 
 /* ---------- Light plans A · B · C ---------- */
 const PK=['A','B','C'];
-function plansOn(x){const p=x&&x.client_view&&x.client_view.plans;return !!(p&&p.enabled&&PK.some(k=>p[k]&&p[k].on!==false&&(p[k].rows||[]).length))}
+/* Plan B siempre sale del timeline actual: mismas filas, todo N minutos antes. */
+const cerIdx=rows=>(rows||[]).findIndex(r=>/ceremony/i.test(String(r.item||'').split('\n')[0])&&!/prep|freshen|after/i.test(String(r.item||'').split('\n')[0]));
+function bShift(P,rows){const b=P&&P.B;if(!b)return 60;if(+b.shift>0)return +b.shift;
+  const ci=cerIdx(rows),bi=cerIdx(b.rows);if(ci>=0&&bi>=0){const d=toMin(rows[ci].time)-toMin(b.rows[bi].time);if(d>0&&d<=180)return d}return 60}
+function liveB(P,rowsIn){const b=P&&P.B;if(!b)return b;const rows=(rowsIn||[]).filter(r=>String(r.item||r.time||'').trim());if(!rows.length)return b;
+  const d=bShift(P,rows),ci=cerIdx(rows),cer=ci>=0?toMin(rows[ci].time):null;
+  const out=rows.map(r=>{const m=toMin(r.time);return{time:m==null?r.time:fmtT(m-d),item:String(r.item||'').split('\n')[0].trim()}});
+  const auto=!b.blurb||/^Moving the ceremony/.test(b.blurb);
+  return Object.assign({},b,{shift:d,rows:out,title:cer!=null?'Ceremony at '+fmtMin(cer-d):(b.title||'Earlier ceremony'),
+    blurb:auto?'Moving the ceremony '+(d===60?'one hour':d+' minutes')+' earlier gives you more natural light for your photos. Needs confirmation from your venue.':b.blurb})}
+function livePlans(x){const P=x&&x.client_view&&x.client_view.plans;if(!P||!P.B)return P;return Object.assign({},P,{B:liveB(P,x.timeline)})}
+function plansOn(x){const p=livePlans(x);return !!(p&&p.enabled&&PK.some(k=>p[k]&&p[k].on!==false&&(p[k].rows||[]).length))}
 function plansBlock(x,isPreview,L){
   if(!plansOn(x))return '';
-  const P=x.client_view.plans,st=String(x.client_status||'');
+  const P=livePlans(x),st=String(x.client_status||'');
   const chosen=/^plan_[ABC]$/.test(st)?st.slice(5):null;
   const left=L&&L.reason==='ok'?Math.max(0,L.left):null;
   const auto='This is your official timeline. It\'s a little tight on natural light'+(left!=null?': the sun sets at '+fmtMin(L.sunset)+', about '+left+' minutes after your ceremony':'')+'. If you\'d like more daylight photos, here are two alternatives.';
@@ -500,6 +511,14 @@ function renderPlansEditor(box){
     h+='<div class="jrP-tabs">'+['A','B'].map(k=>'<button type="button" data-ptab="'+k+'"'+(box.dataset.tab===k?' class="on"':'')+'>'+k+(P[k]&&P[k].on===false?' (off)':'')+'</button>').join('')+'<button type="button" data-pregen>↻ Rehacer desde mi timeline</button></div>'+
       '<p style="font-size:12.5px;color:#6f6a63;margin:8px 0 0">C · <b>Mantener su timeline actual</b> = el timeline que armaste arriba. No se edita aquí: la pareja solo ve el botón "Keep my current timeline".</p>';
     const k=box.dataset.tab||'A',p=P[k]||(P[k]={on:true,title:'',blurb:'',rows:[]});
+    if(k==='B'){const lb=liveB(P,st&&st.timeline)||p,d=lb.shift||60;
+      h+='<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:10px 0"><input type="checkbox" data-pf="on"'+(p.on!==false?' checked':'')+'> Mostrar este plan</label>'+
+        '<label style="display:flex;gap:10px;align-items:center;font-size:14px;margin:6px 0 10px">Adelantar la ceremonia <select data-pshift style="padding:8px 10px;border-radius:10px;border:1px solid #ddd;font:inherit">'+[15,30,45,60,75,90,120].map(m=>'<option value="'+m+'"'+(m===d?' selected':'')+'>'+(m<60?m+' min':m===60?'1 hora':(m/60)+' horas')+'</option>').join('')+(([15,30,45,60,75,90,120].includes(d))?'':'<option value="'+d+'" selected>'+d+' min</option>')+'</select></label>'+
+        '<p style="font-size:12.5px;color:#6f6a63;margin:0 0 8px">Se arma solo con tu timeline actual: los mismos renglones, todos '+d+' min antes. Si cambias tu timeline, este plan se actualiza solo.</p>'+
+        '<div style="font-weight:600;font-size:14px;margin-bottom:4px">'+E(lb.title||'')+'</div>'+
+        '<textarea class="jrP-in" data-pf="blurb" rows="2" placeholder="Una frase para la pareja">'+E(lb.blurb||'')+'</textarea>'+
+        (lb.rows||[]).map(r=>'<div class="jrP-row" style="opacity:.85"><input value="'+E(r.time)+'" readonly><input value="'+E(r.item)+'" readonly></div>').join('');
+      box.innerHTML=h;return}
     h+='<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:10px 0"><input type="checkbox" data-pf="on"'+(p.on!==false?' checked':'')+'> Mostrar este plan</label>'+
       '<input class="jrP-in" data-pf="title" value="'+E(p.title)+'" placeholder="Título">'+
       '<textarea class="jrP-in" data-pf="blurb" rows="2" placeholder="Una frase para la pareja">'+E(p.blurb)+'</textarea>'+
@@ -515,7 +534,8 @@ function setupPlansEditor(){
   const regen=async()=>{const L=lastLight&&lastLight.reason==='ok'?lastLight:await withLight(editorData());const cv=plansState();const old=cv.plans||{};const g=genPlans(S().timeline,L);PK.forEach(k=>{if(old[k]&&old[k].on===false)g[k].on=false});g.enabled=true;cv.plans=g};
   box.addEventListener('change',async e=>{const cv=plansState();const t=e.target;
     if(t.id==='jrPOn'){if(t.checked){if(!cv.plans||!PK.some(k=>(cv.plans[k]?.rows||[]).length))await regen();cv.plans.enabled=true}else if(cv.plans)cv.plans.enabled=false;renderPlansEditor(box);return}
-    if(t.dataset.pf==='on'){cv.plans[box.dataset.tab].on=t.checked;renderPlansEditor(box)}});
+    if(t.dataset.pf==='on'){cv.plans[box.dataset.tab].on=t.checked;renderPlansEditor(box)}
+    if(t.dataset.pshift!=null&&cv.plans&&cv.plans.B){cv.plans.B.shift=+t.value;const lb=liveB(cv.plans,S().timeline);Object.assign(cv.plans.B,{rows:lb.rows,title:lb.title,blurb:lb.blurb});renderPlansEditor(box)}});
   box.addEventListener('input',e=>{const cv=plansState();const t=e.target,p=cv.plans&&cv.plans[box.dataset.tab];if(!p)return;
     if(t.dataset.pf==='title'||t.dataset.pf==='blurb')p[t.dataset.pf]=t.value;
     if(t.dataset.pr!=null)p.rows[+t.dataset.pr][t.dataset.pk]=t.value});
@@ -525,7 +545,7 @@ function setupPlansEditor(){
     const p=cv.plans&&cv.plans[box.dataset.tab];
     if(t.dataset.pdel!=null&&p){p.rows.splice(+t.dataset.pdel,1);renderPlansEditor(box);return}
     if(t.dataset.padd!=null&&p){p.rows.push({time:'',item:''});renderPlansEditor(box);return}
-    if(t.dataset.papply){const k=t.dataset.papply,src=cv.plans[k];if(!src||!confirm('¿Reemplazar el timeline con el plan '+k+'? Después dale Save Online.'))return;
+    if(t.dataset.papply){const k=t.dataset.papply,src=k==='B'?liveB(cv.plans,S().timeline):cv.plans[k];if(!src||!confirm('¿Reemplazar el timeline con el plan '+k+'? Después dale Save Online.'))return;
       const st=S();const full={};(st.timeline||[]).forEach(r=>{const f=String(r.item||'').split('\n')[0].trim();if(f&&!full[f])full[f]=r.item});st.timeline=src.rows.map(r=>({time:r.time,item:full[String(r.item||'').trim()]||r.item}));if(typeof renderEditor==='function')renderEditor();toast('Plan '+k+' aplicado · dale Save Online')}});
   renderPlansEditor(box);
 }
