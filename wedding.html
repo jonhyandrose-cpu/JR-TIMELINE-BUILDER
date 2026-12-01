@@ -160,7 +160,7 @@ details.ag[open] summary:after{content:"–"}
       <div class="f">
         <div class="two"><div><label>Your first name</label><input id="n1" autocomplete="given-name"></div><div><label>Last name</label><input id="l1" autocomplete="family-name"></div></div>
         <div class="two"><div><label>Partner's first name</label><input id="n2"></div><div><label>Last name</label><input id="l2"></div></div>
-        <div class="two"><div><label>Email</label><input id="em" type="email" autocomplete="email"></div><div><label>WhatsApp or phone</label><input id="ph" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 555 123 4567"></div></div>
+        <div class="two"><div><label>Email</label><input id="em" type="email" autocomplete="email"></div><div><label>WhatsApp or phone</label><input id="ph" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 555 123 4567 (optional)"></div></div>
         <div class="two"><div><label>Where are you from?</label><input id="co" placeholder="City, country"></div><div><label>Estimated guests</label><input id="gu" inputmode="numeric"></div></div>
         <div class="two"><div><label>Wedding planner</label><input id="pl" placeholder="If you have one"></div><div><label>Ceremony time</label><input id="ct" placeholder="If you know it"></div></div>
         <div><label>Anything we should know?</label><textarea id="nt" rows="3"></textarea></div>
@@ -290,7 +290,7 @@ async function pay(m){
   m=m||payMethods()[0];
   const em=$('em').value.trim();
   if(!$('n1').value.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){alert('Please add your name and a valid email.');$('n1').focus();return}
-  if($('ph').value.replace(/\D/g,'').length<7){alert('Please add your WhatsApp or phone number.');$('ph').focus();return}
+  if(B.contract_template==='public'&&$('ph').value.replace(/\D/g,'').length<7){alert('Please add your WhatsApp or phone number.');$('ph').focus();return}
   if(needSig()&&!sigOk()){alert('Please type your full name to sign.');$('sg1').focus();return}
   if(!$('tc').checked){alert('Please check the box to accept the agreement.');$('tc').focus();return}
   const b=$('payb');b.disabled=true;b.textContent=m==='wise'?'One moment…':'Taking you to secure checkout…';
