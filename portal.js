@@ -60,7 +60,7 @@ const SITE='https://timeline.jonhyandrosephotography.com',PORTAL='https://weddin
 // ---------- Cuestionario (mismas preguntas que el de Studio Ninja, en el mismo orden) ----------
 const Q=[
  ['About you',[
-  ["Bride's full name",'t','name1'],['How does the bride prefer to be called?','t'],["Groom's full name",'t','name2'],['How does the groom prefer to be called?','t'],
+  ["Bride's full name",'t','name1'],['How does the bride prefer to be called?','t'],["Groom's full name",'t','name2'],['How does the groom prefer to be called?','t'],['Your Instagram handles','t','','So we can tag you when we share your photos. E.g. @bride · @groom',null,'q50'],
   ['How did you meet?','a'],['How long have you been together?','t'],["What's one of your favorite memories together with your partner?",'a'],
   ['What is your favorite thing to do together on a Sunday?','a'],['If you could choose 3 words to describe your relationship, what would they be?','t'],
   ['What are the 3 most important things for you that describe your perfect wedding?','a','','The more details the better, you can write a scene you imagine to happen!'],
