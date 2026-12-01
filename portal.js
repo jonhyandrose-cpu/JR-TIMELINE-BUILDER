@@ -32,10 +32,9 @@ const CSS=`
 .qBar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--paper) 30%);padding:18px 0 calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px}
 ul.incl{margin:8px 0 0;padding-left:18px;color:#3c3934;font-size:15px}ul.incl li{margin:4px 0}
 .payBox{margin-top:16px}.payNow{background:linear-gradient(135deg,#c9a77c,#b08a5c)!important;color:#191816!important;font-size:17px!important;font-weight:600;letter-spacing:.02em;padding:17px 20px!important;box-shadow:0 8px 22px rgba(176,138,92,.35);border:0!important}
-.wiseCard{margin-top:16px;background:#fff;border:1.5px solid #9fe870;border-radius:18px;padding:18px}.wiseT{font-family:'Cormorant Garamond',serif;font-size:26px;line-height:1.15}.wiseT b{font-weight:500}.wiseCard p{margin:6px 0 12px;color:#3c3934;font-size:15px}.wiseW{font-weight:700;color:#163300;background:#9fe870;border-radius:6px;padding:0 6px;font-family:'DM Sans',sans-serif;font-size:.85em}
-.wiseSteps{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}.wiseSteps li{display:flex;gap:10px;align-items:flex-start;font-size:15px}.wiseSteps .n{flex:none;width:24px;height:24px;border-radius:50%;background:#163300;color:#9fe870;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:1px}
-.wiseAmt{display:flex;align-items:center;gap:10px;margin-top:6px}.wiseAmt b{font-size:22px;font-weight:600}.wiseCopy{border:1px solid #163300;background:#fff;color:#163300;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
-.wiseBtn{background:#9fe870!important;color:#163300!important;font-weight:600;border:0!important}
+.wiseCard{margin-top:14px;background:#fff;border:1px solid #cfeeb6;border-radius:14px;padding:12px 14px;font-size:14px}.wiseT{font-size:14px;font-weight:500;color:#2b2925}.wiseW{font-weight:700;color:#163300;background:#9fe870;border-radius:5px;padding:0 5px;font-size:.92em}
+.wiseRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 4px}.wiseRow b{font-size:16px;font-weight:600;margin-left:4px}.wiseCopy{border:1px solid #163300;background:#fff;color:#163300;border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer}
+.wiseHow{color:var(--muted);font-size:13px}.wiseHow a{color:#163300;font-weight:600}
 .qAns{white-space:pre-line;font-size:15px;line-height:1.5;color:#2b2925;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px}.qAns.empty{color:#a39d94;font-style:italic}
 .qChips{display:flex;flex-wrap:wrap;gap:6px}.qChip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
 .qCbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qCb{display:flex!important;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0!important;font-size:14px;cursor:pointer}.qCb input{width:18px!important;height:18px;margin:0;padding:0;accent-color:#191816;flex:none}.qCb:has(input:checked){border-color:#191816;background:#fbf7f0}
@@ -150,9 +149,8 @@ function home(){
   const days=Math.ceil((wd()-new Date())/864e5);
   const due=addDays(wd(),-30),qd=addDays(wd(),-90);
   const invSt=bal()<=0?['Paid','ok']:['Balance '+usd(bal()).replace(' USD',''),'due'];
-  const cta=bal()>0?'<button class="btn payNow" type="button" style="margin-bottom:14px" onclick="JRPortal.go(\'invoice\')">Pay now · '+usd(bal())+'</button>':'';
-  if(isS())return cta+'<div class="ptMenu">'+item('invoice','$','Invoice',bal()>0?'Balance due by your session day':'Paid in full · thank you',invSt[0],invSt[1])+(P.contract_url||signed()?item('contract','§','Contract',signed()?'Signed':isPdf()?'Signed · view or download PDF':'Your agreement on file',isPdf()?'Signed':'On file','ok'):'')+'</div>'+inclCard()+'<div style="margin-top:14px">'+calCard()+'</div>'+appCard();
-  return cta+'<div class="ptMenu">'+
+  if(isS())return '<div class="ptMenu">'+item('invoice','$','Invoice',bal()>0?'Balance due by your session day':'Paid in full · thank you',invSt[0],invSt[1])+(P.contract_url||signed()?item('contract','§','Contract',signed()?'Signed':isPdf()?'Signed · view or download PDF':'Your agreement on file',isPdf()?'Signed':'On file','ok'):'')+'</div>'+inclCard()+'<div style="margin-top:14px">'+calCard()+'</div>'+appCard();
+  return '<div class="ptMenu">'+
     item('invoice','$','Invoice',bal()>0?'Balance due '+dfmt(due):'Paid in full · thank you',invSt[0],invSt[1])+
     item('contract','§','Contract',signed()?'Signed '+dfmt(new Date(P.signed_at)):onFile()?(isPdf()?'Signed · view or download PDF':'Your agreement on file'):'Read and sign your agreement',signed()?'Signed':onFile()?(isPdf()?'Signed':'On file'):'To sign',signed()||onFile()?'ok':'due')+
     item('questionnaire','?','Questionnaire',qDone()?'Received '+dfmt(new Date(P.questionnaire.submitted_at))+' · you can update it':'Best around '+dfmt(qd),qDone()?'Received':'Pending',qDone()?'ok':'')+
@@ -164,10 +162,9 @@ function wiseOff(b){return b<500?0:b<2000?40:b<4000?75:150}
 function wiseCard(){const b=bal();if(b<=0)return '';
   if(isS())return '<div class="alt">Prefer Wise? <a href="'+WISE_URL+'" target="_blank" rel="noopener">Pay with Wise</a> and send us the receipt.</div>';
   const off=wiseOff(b),amt=b-off,a=usd(amt);
-  return '<div class="wiseCard">'+(off?'<div class="wiseT">Want to save <b>'+usd(off).replace(' USD','')+'</b>?</div><p>Pay your balance with <span class="wiseW">Wise</span> and we pass the savings on to you.</p>':'<div class="wiseT">Pay with <span class="wiseW">Wise</span></div>')+
-   '<ol class="wiseSteps"><li><span class="n">1</span><span>Copy your amount<div class="wiseAmt"><b>'+a+'</b><button type="button" class="wiseCopy" onclick="JRPortal.copyAmt(this,\''+amt+'\')">Copy</button></div></span></li>'+
-   '<li><span class="n">2</span><span>Tap <b>Pay with Wise</b> and paste it as the amount</span></li><li><span class="n">3</span><span>That\'s it! We\'ll confirm it in your portal</span></li></ol>'+
-   '<a class="btn wiseBtn" href="'+WISE_URL+'" target="_blank" rel="noopener">Pay with Wise · '+a+'</a></div>'}
+  return '<div class="wiseCard"><div class="wiseT">'+(off?'Save '+usd(off).replace(' USD','')+' paying with <span class="wiseW">Wise</span>':'Pay with <span class="wiseW">Wise</span>')+'</div>'+
+   '<div class="wiseRow"><span>Your amount <b>'+a+'</b></span><button type="button" class="wiseCopy" onclick="JRPortal.copyAmt(this,\''+amt+'\')">Copy</button></div>'+
+   '<div class="wiseHow">Copy it, tap <a href="'+WISE_URL+'" target="_blank" rel="noopener">Pay with Wise</a> and paste it as the amount.</div></div>'}
 function invoice(){
   const pays=(P.payments||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const due=dueDate();
