@@ -209,7 +209,8 @@ details.ag[open] summary:after{content:"–"}
   </div>
 </main>
 <script src="/jr-brand.js?v=3"></script>
-<script src="/portal.js?v=17"></script>
+<script src="/jr-proof.js?v=1"></script>
+<script src="/portal.js?v=18"></script>
 <script>
 const RPC='https://eiivhnfalyhoyujwpzzq.supabase.co/rest/v1/rpc/',KEY='sb_publishable_Wr4xUrtN3XRhozHW-pwGPA_y3XlNECV',PAYLINK='https://buy.stripe.com/5kQ8wO9wWa2J3nJ2BM1Fe24';
 const $=id=>document.getElementById(id);
@@ -293,7 +294,7 @@ function awaiting(m){
   if(!w){w=document.createElement('div');w.id='await';$('main').after(w)}
   if(m==='transferencia'){w.innerHTML='<div class="done"><div class="k">Ya casi</div><h2>¡Gracias!</h2><div class="meta" style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#cfc8bd;line-height:1.9">'+$('cMeta').innerHTML+'</div></div>'+
    '<div class="card" style="margin-top:12px"><p style="margin:0 0 10px">Para apartar su fecha, transfieran el anticipo de <b>$'+Number(B.retainer_usd||3000).toLocaleString('en-US')+' MXN</b> a esta cuenta:</p><div class="note" style="white-space:pre-line;margin:0">'+esc(B.transfer_info||'')+'</div>'+
-   '<p style="margin:12px 0 0;font-size:14px;color:var(--muted)">Pongan su nombre en el concepto y mándennos el comprobante. En cuanto lo confirmemos (normalmente en menos de 24 horas), su portal de boda se abre aquí mismo, en este mismo link.</p>'+
+   '<p style="margin:12px 0 0;font-size:14px;color:var(--muted)">Cuando hagan la transferencia, suban aquí la captura del comprobante. En cuanto lo confirmemos (normalmente en menos de 24 horas), su portal de boda se abre aquí mismo, en este mismo link.</p>'+(window.JRProof?JRProof.html(false):'')+
    '<button class="btn light" type="button" style="margin-top:12px" onclick="navigator.clipboard&&navigator.clipboard.writeText(B.transfer_info||\'\');this.textContent=\'✓ Datos copiados\'">Copiar datos de la cuenta</button>'+
    '<button class="btn light" type="button" style="margin-top:8px" onclick="$(\'await\').remove();$(\'main\').classList.remove(\'hide\')">Pagar de otra forma</button></div>'+
    '<div class="sign"><small>'+(B.brand==='vv'?'VELVET VOWS':'JONHY &amp; ROSE')+'</small></div>';$('loading').classList.add('hide');window.scrollTo(0,0);return}
@@ -302,6 +303,7 @@ function awaiting(m){
    (m==='wise'?'<a class="btn" style="margin-top:14px" href="'+WISE+'" target="_blank" rel="noopener">Open Wise</a>':'')+
    '<button class="btn light" type="button" style="margin-top:10px" onclick="$(\'await\').remove();$(\'main\').classList.remove(\'hide\')">Pay another way</button></div>'+
    '<div class="sign"><div class="name">Looking forward to your day,</div><small>JONHY &amp; ROSE</small></div>';
+  if(m==='transferencia'&&window.JRProof){JRProof.bind(w,B.slug,'retainer');rpc('proof_status',{p_slug:B.slug}).then(r=>{if(r&&r.retainer){const bx=w.querySelector('.jrpBox');if(bx&&bx.style.display!=='none'){bx.style.display='none';bx.insertAdjacentHTML('beforebegin','<div class="jrpOk" style="margin-top:12px;padding:12px 14px;border-radius:12px;background:#eef5ea;color:#2f5d27;font-size:14px">✓ <b>Comprobante recibido.</b> Lo estamos confirmando con el banco.</div>')}}}).catch(()=>{})}
   $('loading').classList.add('hide');window.scrollTo(0,0);
 }
 async function pay(m){
