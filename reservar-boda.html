@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reserva tu boda · Jonhy &amp; Rose</title>
+<meta property="og:title" content="Reserva tu boda · Jonhy & Rose">
+<meta property="og:description" content="Choose your collection and reserve your date with Jonhy & Rose Photography Studio.">
+<meta property="og:image" content="https://weddings.jonhyandrosephotography.com/portal-icon-512.png?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/portal-favicon-32.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="/portal-icon-180.png?v=1">
+<meta name="theme-color" content="#f6f3ee">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#191816;--paper:#f6f3ee;--line:#e3ddd3;--taupe:#9a8068;--gold:#c9a77c;--muted:#6f6a63}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',-apple-system,Arial,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.cover{background:var(--ink);color:#f3efe8;text-align:center;padding:calc(40px + env(safe-area-inset-top)) 24px 48px;position:relative}
+.cover:before{content:"";position:absolute;inset:14px;border:1px solid rgba(201,167,124,.28);border-radius:22px;pointer-events:none}
+.mono{height:44px;filter:invert(1);opacity:.92;margin-bottom:18px}
+.k{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-style:italic;font-size:clamp(40px,10vw,62px);line-height:1.04;margin:12px 0 10px;color:#fff}
+.cover p{color:#cfc8bd;font-size:15px;max-width:440px;margin:0 auto}
+.wrap{max-width:620px;margin:0 auto;padding:0 18px 70px}
+.sec{margin-top:30px}
+.num{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--taupe);margin-bottom:4px}
+h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.f{display:grid;gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;color:#2f2c28}
+input{width:100%;margin-top:6px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.pk{display:block;cursor:pointer;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px;transition:border-color .15s}
+.pk input{display:none}
+.pk:has(input:checked){border-color:var(--ink);box-shadow:0 6px 18px rgba(25,24,22,.08)}
+.pkTop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pk h3{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:28px;margin:0}
+.pk .tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--taupe);margin-top:2px}
+.price{text-align:right;white-space:nowrap}.price b{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:500}.price s{display:block;color:#a39d94;font-size:13px}
+.offer{display:inline-block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:#f4e3c4;color:#8a5a12;border-radius:999px;padding:2px 8px;margin-top:6px}
+.pk ul{margin:10px 0 0;padding-left:18px;color:#3c3934;font-size:14px;display:none}
+.pk:has(input:checked) ul{display:block}
+.pk li{margin:3px 0}
+.btn{width:100%;display:inline-flex;align-items:center;justify-content:center;padding:16px 18px;border-radius:999px;background:var(--ink);color:#f6f3ee;font-size:16px;border:0;cursor:pointer;font-family:inherit;margin-top:18px}
+.btn:disabled{opacity:.5}
+.sum{background:#fbf7f0;border-left:3px solid var(--gold);border-radius:10px;padding:12px 14px;margin-top:16px;font-size:15px}
+.code{margin-top:4px}.cdRow{display:flex;gap:8px}.cdRow input{flex:1}.apply{margin-top:6px;border:1px solid var(--ink);background:#fff;border-radius:12px;padding:0 18px;font:inherit;cursor:pointer}#cdMsg{font-size:13px;color:#9b2c2c;margin-top:6px}#cdMsg.ok{color:#2f6b2f}
+.sum .row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.sum .bon{color:#2f6b2f}.sum .tot{border-top:1px solid var(--line);margin-top:4px;padding-top:7px;font-weight:600}
+.small{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+.msg{display:none}.msg.on{display:block}
+.err{color:#9b2c2c;font-size:14px;margin-top:10px;text-align:center}
+.foot{text-align:center;margin-top:40px}.foot .n{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:24px}.foot small{letter-spacing:.24em;color:var(--taupe);font-size:11px}
+@media(max-width:420px){.two{grid-template-columns:1fr}}
+.fac{margin-top:12px;display:none}.fac.on{display:grid}.chk{display:flex;gap:10px;align-items:center;font-size:15px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="cover">
+  <img class="mono" src="/jr-monogram-ink.png?v=1" alt="Jonhy &amp; Rose">
+  <div class="k">Jonhy &amp; Rose Photography Studio</div>
+  <h1>Reserva tu boda</h1>
+  <p>Elige tu colección, aparta tu fecha con un anticipo de $3,000 MXN y tu portal de boda se abre en ese momento.</p>
+</header>
+<main class="wrap" id="main">
+  <div class="sec"><div class="num">01 · Su día</div><h2>Cuéntennos de ustedes</h2>
+    <div class="card f">
+      <div class="two"><label>Tu nombre<input id="n1" autocomplete="given-name"></label><label>Nombre de tu pareja<input id="n2"></label></div>
+      <div class="two"><label>Correo<input id="em" type="email" autocomplete="email" inputmode="email"></label><label>WhatsApp o teléfono<input id="ph" type="tel" autocomplete="tel" inputmode="tel" placeholder="998 123 4567"></label></div>
+      <div class="two"><label>Fecha de la boda<input id="dt" type="date"></label><label>Lugar o venue<input id="vn" placeholder="Hacienda, hotel o jardín"></label></div>
+    </div>
+  </div>
+  <div class="sec"><div class="num">02 · Su colección</div><h2>Elijan su colección</h2><div id="pks"><div class="small">Cargando…</div></div></div>
+  <div class="card code"><label>¿Tienen un código de bono?<div class="cdRow"><input id="cd" placeholder="BONOJR" autocapitalize="characters"><button type="button" class="apply" onclick="applyCode()">Aplicar</button></div></label><div id="cdMsg"></div></div>
+  <div class="card code"><label class="chk"><input type="checkbox" id="fx" onchange="$('fac').classList.toggle('on',this.checked)"> Requiero factura</label>
+    <div class="f fac" id="fac">
+      <div class="two"><label>RFC<input id="fRfc" autocapitalize="characters"></label><label>Código postal<input id="fCp" inputmode="numeric"></label></div>
+      <label>Nombre o razón social<input id="fRs"></label>
+      <div class="two"><label>Régimen fiscal<input id="fReg" placeholder="Ej. 612 · Personas físicas"></label><label>Uso del CFDI<input id="fUso" placeholder="Ej. G03 · Gastos en general"></label></div>
+      <label>Correo para la factura<input id="fEm" type="email" inputmode="email"></label>
+      <div class="small" style="text-align:left;margin:0">Nuestros precios ya incluyen IVA.</div>
+    </div></div>
+  <div class="sum" id="sum" style="display:none"></div>
+  <button class="btn" id="go" type="button" onclick="go()">Continuar</button>
+  <div class="err" id="err"></div>
+  <div class="small">Después pagan el anticipo de $3,000 MXN para apartar su fecha. El resto se paga 30 días antes de la boda, con tarjeta o por transferencia (con descuento).</div>
+</main>
+
+<div class="foot"><div class="n">Jonhy &amp; Rose</div><small>PHOTOGRAPHY STUDIO</small></div>
+<script>
+const RPC='https://eiivhnfalyhoyujwpzzq.supabase.co/rest/v1/rpc/',KEY='sb_publishable_Wr4xUrtN3XRhozHW-pwGPA_y3XlNECV',RET=3000;
+const $=id=>document.getElementById(id);
+const rpc=(fn,body)=>fetch(RPC+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(async r=>{const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'Algo salió mal');return j});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Number(n).toLocaleString('es-MX');
+let PK=[];
+const min=new Date(Date.now()+14*864e5);$('dt').min=min.toISOString().slice(0,10);
+const pre=new URLSearchParams(location.search);let CODE=null;
+rpc('get_public_wedding_packages_mx').then(r=>{PK=Array.isArray(r)?r:[];
+  $('pks').innerHTML=PK.map(p=>'<label class="pk"><input type="radio" name="pk" value="'+esc(p.key)+'"'+(pre.get('c')===p.key?' checked':'')+'><div class="pkTop"><div><h3>'+esc(p.name)+'</h3><div class="tag">'+esc(p.tag)+'</div></div><div class="price"><b>'+money(p.price)+'</b></div></div></label>').join('');
+  document.querySelectorAll('input[name=pk]').forEach(r=>r.onchange=()=>{if(CODE||$('cd').value.trim())applyCode(true);else sum()});if(pre.get('code')){$('cd').value=pre.get('code');}sum();if($('cd').value)applyCode(true);
+}).catch(()=>{$('pks').innerHTML='<div class="small">No pudimos cargar las colecciones. Recarga la página.</div>'});
+function sel(){const r=document.querySelector('input[name=pk]:checked');return r&&PK.find(p=>p.key===r.value)}
+function sum(){const p=sel(),s=$('sum');if(!p){s.style.display='none';return}s.style.display='block';
+  const off=CODE&&CODE.key===p.key?CODE.off:0,tot=p.price-off;
+  s.innerHTML='<div class="row"><span>'+esc(p.name)+'</span><span>'+money(p.price)+' MXN</span></div>'+(off?'<div class="row bon"><span>'+esc(CODE.label)+' · código</span><span>−'+money(off)+' MXN</span></div>':'')+
+   '<div class="row tot"><span>Su colección</span><span>'+money(tot)+' MXN</span></div><div class="row"><span>Anticipo hoy</span><span>'+money(RET)+' MXN</span></div><div class="row"><span>Saldo · 30 días antes</span><span>'+money(tot-RET)+' MXN</span></div>'}
+async function applyCode(silent){const p=sel(),c=$('cd').value.trim(),m=$('cdMsg');m.textContent='';CODE=null;
+  if(!c){sum();return}if(!p){if(!silent)m.textContent='Primero elijan su colección.';return}
+  try{const r=await rpc('check_wedding_code_mx',{p_code:c,p_package:p.key});if(r&&r.ok){CODE={key:p.key,off:Number(r.off),label:r.label||c};m.innerHTML='✓ '+esc(CODE.label)+' aplicado · '+money(r.off)+' de descuento';m.className='ok'}else{m.textContent=p.key==='elo'?'Este bono aplica a Collection 02, Collection 01, All In, Signature 03 y Signature 02.':'Ese código no es válido o ya venció.';m.className=''}}catch(e){m.textContent='No pudimos revisar el código. Intenta de nuevo.'}
+  sum()}
+async function go(){
+  const p=sel(),n1=$('n1').value.trim(),n2=$('n2').value.trim(),em=$('em').value.trim(),dt=$('dt').value,vn=$('vn').value.trim();$('err').textContent='';
+  if(!n1||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('err').textContent='Agrega tu nombre y un correo válido.';$('n1').focus();return}
+  const ph=$('ph').value.trim();if(ph.replace(/\D/g,'').length<7){$('err').textContent='Agrega tu WhatsApp o teléfono.';$('ph').focus();return}
+  if(!dt){$('err').textContent='Elige la fecha de tu boda.';$('dt').focus();return}
+  if(!p){$('err').textContent='Elige tu colección.';return}
+  let fac=null;if($('fx').checked){fac={rfc:$('fRfc').value.trim().toUpperCase(),razon_social:$('fRs').value.trim(),regimen:$('fReg').value.trim(),cp:$('fCp').value.trim(),uso_cfdi:$('fUso').value.trim(),email:$('fEm').value.trim()||em};
+    if(fac.rfc.length<12||!fac.razon_social||!/^\d{5}$/.test(fac.cp)){$('err').textContent='Para la factura necesitamos RFC, razón social y código postal.';return}}
+  const b=$('go');b.disabled=true;b.textContent='Un momento…';
+  try{const r=await rpc('create_wedding_booking_mx',{p_package:p.key,p_date:dt,p_venue:vn,p_name1:n1,p_name2:n2,p_email:em,p_phone:ph,p_code:CODE?$('cd').value.trim():null,p_factura:fac});
+    location.href='/'+encodeURIComponent(r.slug);
+  }catch(e){$('err').textContent=e.message||'Algo salió mal. Intenta de nuevo.';b.disabled=false;b.textContent='Continuar'}
+}
+</script>
+</body>
+</html>

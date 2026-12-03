@@ -163,6 +163,7 @@ function home(){
 const WISE_URL='https://wise.com/pay/me/jonathana1856';
 function wiseOff(b){return b<500?0:b<2000?40:b<4000?75:150}
 function wiseCard(){const b=bal();if(b<=0)return '';
+  if(P.currency==='MXN')return P.transfer_info?'<div class="wiseCard"><div class="wiseT">Transferencia bancaria</div><div class="wiseHow" style="white-space:pre-line;margin:6px 0 8px">'+esc(P.transfer_info)+'</div><div class="wiseRow"><span>Monto <b>$'+b.toLocaleString('en-US')+' MXN</b></span><button type="button" class="wiseCopy" onclick="navigator.clipboard&&navigator.clipboard.writeText('+JSON.stringify(P.transfer_info).replace(/"/g,'&quot;')+');this.textContent=\'✓\'">Copiar</button></div><div class="wiseHow">Pongan su nombre en el concepto y mándennos el comprobante.</div></div>':'';
   if(isS())return '<div class="alt">Prefer Wise? <a href="'+WISE_URL+'" target="_blank" rel="noopener">Pay with Wise</a> and send us the receipt.</div>';
   const off=wiseOff(b),amt=b-off,a=usd(amt);
   return '<div class="wiseCard"><div class="wiseT">'+(off?'Save '+usd(off).replace(' USD','')+' paying with <span class="wiseW">Wise</span>':'Pay with <span class="wiseW">Wise</span>')+'</div>'+
@@ -180,7 +181,7 @@ function invoice(){
   '<div class="row"><span>'+(isS()?'Session total':'Collection total')+'</span><span>'+usd(P.total_usd)+'</span></div>'+
   pays.map(p=>'<div class="row"><span>Paid '+dfmt(pdate(p.date))+(p.method?' · '+esc(p.method):'')+'</span><span>−'+usd(p.amount_usd)+'</span></div>').join('')+
   '<div class="big"><span>'+(bal()>0?(isS()?'Balance due on your session day':'Balance due '+dfmt(due)):'Paid in full')+'</span><b>'+usd(bal()).replace(' USD','')+'</b></div></div>'+
-  (bal()>0?'<div class="payBox">'+(P.pay_url?'<a class="btn payNow" href="'+esc(P.pay_url)+'" target="_blank" rel="noopener" onclick="window.jrTrack&&jrTrack(\'pay_click\',{method:\'stripe\',amount:'+bal()+',what:\'balance\'})">Pay now · '+usd(bal())+'</a><div class="lock">🔒 Secure checkout by Stripe · card, Apple Pay, Google Pay</div>':'')+wiseCard()+'</div>':'')+
+  (bal()>0?'<div class="payBox">'+(P.currency==='MXN'?wiseCard():'')+(P.pay_url?'<a class="btn payNow" href="'+esc(P.pay_url)+'" target="_blank" rel="noopener" onclick="window.jrTrack&&jrTrack(\'pay_click\',{method:\'stripe\',amount:'+bal()+',what:\'balance\'})">Pay now · '+usd(bal())+'</a><div class="lock">🔒 Secure checkout by Stripe · card, Apple Pay, Google Pay</div>':'')+(P.currency==='MXN'?'':wiseCard())+'</div>':'')+
   (bal()>0&&!isS()?'<p style="color:var(--muted);font-size:14px;margin-top:16px">We\'ll send you a friendly reminder before the due date. You can pay any time before then.</p>'+calCard(['pay']):'')+
   '</div>';
 }

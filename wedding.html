@@ -207,7 +207,8 @@ details.ag[open] summary:after{content:"–"}
     <div class="sign"><p>Thank you for trusting us with your day.</p><div class="name">Looking forward to your day,</div><small>JONHY &amp; ROSE</small></div>
   </div>
 </main>
-<script src="/portal.js?v=14"></script>
+<script src="/jr-brand.js?v=2"></script>
+<script src="/portal.js?v=16"></script>
 <script>
 const RPC='https://eiivhnfalyhoyujwpzzq.supabase.co/rest/v1/rpc/',KEY='sb_publishable_Wr4xUrtN3XRhozHW-pwGPA_y3XlNECV',PAYLINK='https://buy.stripe.com/5kQ8wO9wWa2J3nJ2BM1Fe24';
 const $=id=>document.getElementById(id);
@@ -219,7 +220,7 @@ const pdate=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,
 function slug(){const q=new URLSearchParams(location.search);if(q.get('s'))return q.get('s');const p=location.pathname.split('/').filter(Boolean);return p[p.length-1]||''}
 
 async function renderAgreement(b){
-  let blocks=[];try{blocks=await fetch(b.kind==='session'?'/contract-session-en.json?v=1':'/contract-wedding-en.json?v=1').then(r=>r.json())}catch(e){}
+  let blocks=[];try{blocks=await fetch(b.kind==='session'?'/contract-session-en.json?v=1':(b.lang==='es'?'/contract-wedding-es.json?v=1':'/contract-wedding-en.json?v=1')).then(r=>r.json())}catch(e){}
   const ed=Array.isArray(b.contract_edits)?b.contract_edits:[];const byId={};ed.forEach(e=>{if(e.block_id)(byId[e.block_id]=byId[e.block_id]||[]).push(e)});
   let html='',inList=false;const out=(t,x,upd)=>{const cls=upd?' class="upd"':'';if(t==='li'){if(!inList){html+='<ul>';inList=true}html+='<li'+cls+'>'+esc(x)+'</li>';return}if(inList){html+='</ul>';inList=false}const tag={h3:'h3',h4:'h4',h5:'h5'}[t]||'p';const m=t==='p'&&/^([IVX]+\.[a-f]\))\s(.*)$/.exec(x);html+='<'+tag+cls+'>'+(m?'<b>'+m[1]+'</b> '+esc(m[2]):esc(x))+'</'+tag+'>'};
   blocks.forEach(k=>{const es=byId[k.id]||[];const e=es.find(z=>z.action==='edit'||z.action==='delete');if(e&&e.action==='delete'){}else{const lb=/^([IVX]+\.[a-f]\))\s+/.exec(k.x);out(k.t,e?((lb&&!/^[IVX]+\.[a-f]\)/.test(e.text)?lb[0]:'')+e.text):k.x,!!e)}es.filter(z=>z.action==='add').forEach(z=>out(z.t||'p',z.text,true))});
@@ -235,7 +236,7 @@ async function init(){
   if(!sl||sl==='booked'){$('loading').textContent='This link is not complete. Please use the link we sent you.';return}
   try{B=await rpc('get_wedding_booking',{p_slug:sl})}catch(e){B=null}
   if(!B){$('loading').innerHTML='We could not find this booking.<br>Please message us and we\'ll send you a fresh link.';return}
-  cover(B);
+  cover(B);if(window.JRBrand)JRBrand.set(B);
   window.jrTrack=(ev,meta)=>{if(q.get('studio'))return;rpc('jr_track',{p_slug:B.slug,p_event:ev,p_meta:meta||{}}).catch(()=>{})};
   jrTrack(B.status==='paid'||q.get('paid')?'open':'booking_open');
   if(q.get('studio'))document.body.insertAdjacentHTML('afterbegin','<div class="stBanner" style="position:sticky;top:0;z-index:50;background:#c9a77c;color:#191816;text-align:center;font-size:12px;letter-spacing:.08em;padding:7px 10px">VISTA DEL ESTUDIO · así lo ve '+(B.kind==='session'?'el cliente':'la pareja')+'</div>');
@@ -244,14 +245,14 @@ async function init(){
   $('pName').textContent=B.package_name;
   $('pList').innerHTML=String(B.package_details||'').split('\n').map(x=>x.replace(/^[-•·]\s*/,'').trim()).filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('');
   if(B.note){$('pNote').textContent=B.note;$('pNote').classList.remove('hide')}
-  $('sTot').textContent=usd(tot);$('sBal').textContent=usd(tot-ret);$('sDue').textContent=dfmt(due);$('sRet').textContent='$'+ret;
-  $('t1').textContent='$'+ret+' USD';document.querySelectorAll('.retTxt').forEach(e=>e.textContent='$'+ret);
+  const rf='$'+ret.toLocaleString('en-US');$('sTot').textContent=usd(tot);$('sBal').textContent=usd(tot-ret);$('sDue').textContent=dfmt(due);$('sRet').textContent=rf;
+  $('t1').textContent=rf+' USD';document.querySelectorAll('.retTxt').forEach(e=>e.textContent=rf);
   document.querySelectorAll('.agCouple').forEach(e=>e.textContent=B.couple);
   if(B.show_agreement===false){$('pvNote').classList.add('hide');$('ag').classList.add('hide')}else{renderAgreement(B);if((B.contract_edits||[]).length){$('pvNote').insertAdjacentHTML('beforeend',' Parts marked <span class="upd" style="padding:0 2px"></span> were updated at your request.')}}
-  $('agHead').innerHTML='<b>Event date:</b> '+dfmt(wd)+'<br><b>Venue:</b> '+esc(B.venue||'To be confirmed')+'<br><b>Client:</b> '+esc(B.couple)+'<br><b>Collection:</b> '+esc(B.package_name)+' · '+usd(tot)+'<br><b>Vendor:</b> Jonhy &amp; Rose Photography Studio';
+  $('agHead').innerHTML=B.lang==='es'?'<b>Fecha del evento:</b> '+wd.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})+'<br><b>Lugar:</b> '+esc(B.venue||'Por confirmar')+'<br><b>Cliente:</b> '+esc(B.couple)+'<br><b>Paquete:</b> '+esc(B.package_name)+' · $'+tot.toLocaleString('en-US')+' MXN<br><b>Proveedor:</b> Jonhy &amp; Rose Photography Studio'+(B.brand==='vv'?'<br><b>Representante legal:</b> Jonathan Adán Pérez':''):'<b>Event date:</b> '+dfmt(wd)+'<br><b>Venue:</b> '+esc(B.venue||'To be confirmed')+'<br><b>Client:</b> '+esc(B.couple)+'<br><b>Collection:</b> '+esc(B.package_name)+' · '+usd(tot)+'<br><b>Vendor:</b> Jonhy &amp; Rose Photography Studio';
   const c=B.client||{};if(c.name1)$('n1').value=c.name1;if(c.name2)$('n2').value=c.name2;if(c.email)$('em').value=c.email;if(c.phone&&$('ph'))$('ph').value=c.phone;if(c.phone2&&$('ph2'))$('ph2').value=c.phone2;
   tcText();showSigned(B);payUI();
-  if(B.status==='details'&&(B.pay_choice==='clip'||B.pay_choice==='wise')){$('loading').classList.add('hide');$('main').classList.remove('hide');awaiting(B.pay_choice);return}
+  if(B.status==='details'&&(B.pay_choice==='clip'||B.pay_choice==='wise'||B.pay_choice==='transferencia')){$('loading').classList.add('hide');$('main').classList.remove('hide');awaiting(B.pay_choice);return}
   $('loading').classList.add('hide');$('main').classList.remove('hide');
 }
 function tcText(){if(B&&B.show_agreement===false){$('sigArea').classList.add('hide');$('sNum').textContent='04 · Book';$('sH').textContent='Secure your date';document.querySelector('.chk span').innerHTML='We accept the essentials above. We understand the $'+(B.retainer_usd||300)+' retainer is non-refundable and applied to our total, and the remaining balance is due no later than 30 days before our wedding. Our full agreement will be waiting in our portal to read and sign.'}}
@@ -261,10 +262,11 @@ function needSig(){return B&&B.show_agreement!==false&&!B.signed_name}
 function upd(){$('sv1').textContent=$('sg1').value.trim();$('sd1').textContent=$('sg1').value.trim()?today():'';$('payb').disabled=!($('tc').checked&&(!needSig()||sigOk()))}
 $('tc').onchange=upd;$('sg1').oninput=upd;
 const STUDIO=['Jonathan Adán Pérez','Rosa Isela Bernal Acosta'];
-function sigHTML(b){if(!b||!b.signed_name)return'';const d=new Date(b.signed_at);const st=b.studio_signed_at?new Date(b.studio_signed_at):d;return '<div class="sigblocks"><div class="sigblock"><div class="sn">'+esc(b.signed_name)+'</div><small>Client · signed electronically on '+d.toLocaleString('en-US',{dateStyle:'long',timeStyle:'short'})+(b.signed_email?' · '+esc(b.signed_email):'')+'</small></div>'+STUDIO.map(n=>'<div class="sigblock"><div class="sn">'+n+'</div><small>Photographer · Jonhy &amp; Rose Photography Studio · '+dfmt(st)+'</small></div>').join('')+'</div>'}
+function sigHTML(b){if(!b||!b.signed_name)return'';const d=new Date(b.signed_at);const st=b.studio_signed_at?new Date(b.studio_signed_at):d;return '<div class="sigblocks"><div class="sigblock"><div class="sn">'+esc(b.signed_name)+'</div><small>Client · signed electronically on '+d.toLocaleString('en-US',{dateStyle:'long',timeStyle:'short'})+(b.signed_email?' · '+esc(b.signed_email):'')+'</small></div>'+(window.JRBrand?JRBrand.studio():STUDIO).map(n=>'<div class="sigblock"><div class="sn">'+n+'</div><small>Photographer · Jonhy &amp; Rose Photography Studio · '+dfmt(st)+'</small></div>').join('')+'</div>'}
 function showSigned(b){if(!b.signed_name)return;$('agSig').innerHTML=sigHTML(b);$('sgDone').innerHTML='✓ Signed by <b>'+esc(b.signed_name)+'</b> on '+dfmt(new Date(b.signed_at))+'. Just secure your date below.';$('sgDone').classList.remove('hide');$('sg1').closest('.sigbox').classList.add('hide')}
 async function agreementHTML(b){await renderAgreement(b);const wd=pdate(b.wedding_date);
   if(b.kind==='session')return '<p style="text-align:center"><b>JONHY &amp; ROSE PHOTOGRAPHY STUDIO</b><br>Portrait Session Agreement</p><div class="agree-head"><b>Session date:</b> '+dfmt(wd)+(b.session_time?' · '+esc(b.session_time):'')+'<br><b>Location:</b> '+esc(b.venue||'To be confirmed')+'<br><b>Client:</b> '+esc(b.couple)+'<br><b>Session:</b> '+esc(b.package_name)+' · '+usd(b.total_usd)+'<br><b>Photographer:</b> Jonhy &amp; Rose Photography Studio</div>'+$('agBody').innerHTML+'<p style="margin-top:18px">This agreement is valid exclusively for the session of <b>'+esc(b.couple)+'</b>.</p>';
+  if(b.lang==='es')return '<div class="agree-head"><b>Fecha del evento:</b> '+wd.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})+'<br><b>Lugar:</b> '+esc(b.venue||'Por confirmar')+'<br><b>Cliente:</b> '+esc(b.couple)+'<br><b>Colección:</b> '+esc(b.package_name)+' · $'+Number(b.total_usd).toLocaleString('es-MX')+' MXN<br><b>Proveedor:</b> Jonhy &amp; Rose Photography Studio'+(b.brand==='vv'?'<br><b>Representante legal:</b> Jonathan Adán Pérez':'')+'</div>'+$('agBody').innerHTML+'<p style="margin-top:18px">Este contrato es válido exclusivamente para la boda de <b>'+esc(b.couple)+'</b>.</p>';
   return '<div class="agree-head"><b>Event date:</b> '+dfmt(wd)+'<br><b>Venue:</b> '+esc(b.venue||'To be confirmed')+'<br><b>Client:</b> '+esc(b.couple)+'<br><b>Collection:</b> '+esc(b.package_name)+' · '+usd(b.total_usd)+'<br><b>Vendor:</b> Jonhy &amp; Rose Photography Studio</div>'+$('agBody').innerHTML+'<p style="margin-top:18px">This agreement is valid exclusively for the wedding of <b>'+esc(b.couple)+'</b>.</p>'}
 const PAPI={agreementHTML,sigHTML,print:()=>{document.body.classList.add('printPt');setTimeout(()=>{print();document.body.classList.remove('printPt')},80)},
   sign:async(b,name,text)=>{const r=await rpc('sign_wedding_booking',{p_slug:b.slug,p_name:name,p_email:(b.client&&b.client.email)||'',p_agreement:text,p_ua:navigator.userAgent});Object.assign(B,r||{});return r},
@@ -274,17 +276,25 @@ async function printSigned(){if(!$('agBody').innerHTML&&B)await renderAgreement(
 function printAg(){$('ag').open=true;setTimeout(()=>print(),50)}
 function agText(){const d=$('ag'),o=d.open,h=d.classList.contains('hide');d.classList.remove('hide');d.open=true;const t=$('agHead').innerText+'\n\n'+$('agBody').innerText+'\n\nThis agreement is valid exclusively for the wedding of '+B.couple+'.';d.open=o;if(h)d.classList.add('hide');return t}
 const WISE='https://wise.com/pay/me/jonathana1856';
-function payMethods(){let m=Array.isArray(B.pay_methods)&&B.pay_methods.length?B.pay_methods.slice():['clip','stripe','wise'];if(!B.clip_url)m=m.filter(x=>x!=='clip');if(!m.length)m=['stripe'];return ['clip','stripe','wise'].filter(x=>m.includes(x))}
+function payMethods(){if(B.currency==='MXN'){const O=['transferencia','clip','stripe'];let m=Array.isArray(B.pay_methods)&&B.pay_methods.length?B.pay_methods.slice():O.slice();if(!B.clip_url)m=m.filter(x=>x!=='clip');if(!B.transfer_info)m=m.filter(x=>x!=='transferencia');if(!B.stripe_url)m=m.filter(x=>x!=='stripe');if(!m.length)m=B.transfer_info?['transferencia']:B.clip_url?['clip']:['stripe'];return O.filter(x=>m.includes(x))}
+  let m=Array.isArray(B.pay_methods)&&B.pay_methods.length?B.pay_methods.slice():['clip','stripe','wise'];if(!B.clip_url)m=m.filter(x=>x!=='clip');if(!m.length)m=['stripe'];return ['clip','stripe','wise'].filter(x=>m.includes(x))}
 function payUI(){
   const ret='$'+(B.retainer_usd||300),pm=payMethods(),first=pm[0],sig=needSig();
   $('payb').innerHTML='<span>'+(sig?'Sign &amp; pay ':'Pay ')+ret+' retainer'+(sig?'':' &amp; book')+(first==='wise'?' with Wise':'')+'</span>';
-  $('payLock').textContent=first==='clip'?'🔒 Secure card payment · Visa, Mastercard, Amex':first==='stripe'?'🔒 Secure checkout by Stripe · card, Apple Pay, Google Pay':'🔒 Pay securely with Wise';
+  if(B.currency==='MXN')$('payb').innerHTML='<span>'+(sig?'Firmar y pagar':'Pagar')+' anticipo de $'+Number(B.retainer_usd||3000).toLocaleString('en-US')+' MXN'+(first==='transferencia'?' por transferencia':'')+'</span>';
+  $('payLock').textContent=first==='transferencia'?'🏦 Transferencia bancaria a nuestra cuenta':B.currency==='MXN'&&first==='clip'?'🔒 Pago seguro con tarjeta · Clip':B.currency==='MXN'&&first==='stripe'?'🔒 Pago seguro con Stripe · tarjeta, Apple Pay, Google Pay':first==='clip'?'🔒 Secure card payment · Visa, Mastercard, Amex':first==='stripe'?'🔒 Secure checkout by Stripe · card, Apple Pay, Google Pay':'🔒 Pay securely with Wise';
   const alt=pm.slice(1);
-  $('payAlt').innerHTML=alt.length?'<div class="num" style="text-align:center;margin:18px 0 8px">Other ways to pay</div>'+alt.map((m,i)=>'<button class="btn light" type="button"'+(i?' style="margin-top:8px"':'')+' onclick="pay(\''+m+'\')">'+(m==='stripe'?'Card, Apple Pay or Google Pay · Stripe':m==='wise'?'Pay with Wise':'Card · Clip')+'</button>').join(''):'';
+  $('payAlt').innerHTML=alt.length?'<div class="num" style="text-align:center;margin:18px 0 8px">Other ways to pay</div>'+alt.map((m,i)=>'<button class="btn light" type="button"'+(i?' style="margin-top:8px"':'')+' onclick="pay(\''+m+'\')">'+(m==='stripe'?(B.currency==='MXN'?'Tarjeta, Apple Pay o Google Pay · Stripe':'Card, Apple Pay or Google Pay · Stripe'):m==='wise'?'Pay with Wise':m==='transferencia'?'Bank transfer':B.currency==='MXN'?'Tarjeta · Clip':'Card · Clip')+'</button>').join(''):'';
 }
 function awaiting(m){
   $('main').classList.add('hide');let w=$('await');
   if(!w){w=document.createElement('div');w.id='await';$('main').after(w)}
+  if(m==='transferencia'){w.innerHTML='<div class="done"><div class="k">Ya casi</div><h2>¡Gracias!</h2><div class="meta" style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#cfc8bd;line-height:1.9">'+$('cMeta').innerHTML+'</div></div>'+
+   '<div class="card" style="margin-top:12px"><p style="margin:0 0 10px">Para apartar su fecha, transfieran el anticipo de <b>$'+Number(B.retainer_usd||3000).toLocaleString('en-US')+' MXN</b> a esta cuenta:</p><div class="note" style="white-space:pre-line;margin:0">'+esc(B.transfer_info||'')+'</div>'+
+   '<p style="margin:12px 0 0;font-size:14px;color:var(--muted)">Pongan su nombre en el concepto y mándennos el comprobante. En cuanto lo confirmemos (normalmente en menos de 24 horas), su portal de boda se abre aquí mismo, en este mismo link.</p>'+
+   '<button class="btn light" type="button" style="margin-top:12px" onclick="navigator.clipboard&&navigator.clipboard.writeText(B.transfer_info||\'\');this.textContent=\'✓ Datos copiados\'">Copiar datos de la cuenta</button>'+
+   '<button class="btn light" type="button" style="margin-top:8px" onclick="$(\'await\').remove();$(\'main\').classList.remove(\'hide\')">Pagar de otra forma</button></div>'+
+   '<div class="sign"><small>'+(B.brand==='vv'?'VELVET VOWS':'JONHY &amp; ROSE')+'</small></div>';$('loading').classList.add('hide');window.scrollTo(0,0);return}
   w.innerHTML='<div class="done"><div class="k">Almost there</div><h2>Thank you!</h2><div class="meta" style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#cfc8bd;line-height:1.9">'+$('cMeta').innerHTML+'</div></div>'+
    '<div class="card" style="margin-top:12px"><p style="margin:0">'+(m==='wise'?'Once your Wise payment of <b>$'+(B.retainer_usd||300)+' USD</b> arrives, we\'ll confirm your date and your wedding portal will open right here, on this same link. Feel free to send us the receipt.':'As soon as your payment comes through, we\'ll confirm your date (usually within 24 hours) and your wedding portal will open right here, on this same link.')+'</p>'+
    (m==='wise'?'<a class="btn" style="margin-top:14px" href="'+WISE+'" target="_blank" rel="noopener">Open Wise</a>':'')+
@@ -306,10 +316,12 @@ async function pay(m){
     await rpc('submit_wedding_booking',{p_slug:B.slug,p:{name1:$('n1').value,last1:$('l1').value,name2:$('n2').value,last2:$('l2').value,email:em,phone:$('ph').value,phone2:$('ph2').value,country:$('co').value,guests:$('gu').value,planner:$('pl').value,ceremony_time:$('ct').value,notes:$('nt').value}});
     if(needSig()){const r=await rpc('sign_wedding_booking',{p_slug:B.slug,p_name:$('sg1').value.trim(),p_email:em,p_agreement:agText(),p_ua:navigator.userAgent});Object.assign(B,r||{})}
     try{localStorage.setItem('jrWedding',JSON.stringify({couple:B.couple,meta:$('cMeta').innerHTML,slug:B.slug}))}catch(e){}
+    if(m==='stripe'&&B.currency==='MXN'&&B.stripe_url){location.href=B.stripe_url+(B.stripe_url.includes('?')?'&':'?')+'client_reference_id='+encodeURIComponent(B.slug)+'&prefilled_email='+encodeURIComponent(em);return}
     if(m==='stripe'){location.href=PAYLINK+'?client_reference_id='+encodeURIComponent(B.slug)+'&prefilled_email='+encodeURIComponent(em);return}
     try{await rpc('choose_wedding_pay',{p_slug:B.slug,p_choice:m})}catch(e){}
     B.pay_choice=m;
     if(m==='clip'){location.href=B.clip_url;return}
+    if(m==='transferencia'){awaiting('transferencia');b.disabled=false;payUI();return}
     window.open(WISE,'_blank','noopener');awaiting('wise');b.disabled=false;payUI();
   }catch(e){b.disabled=false;payUI();alert('Something went wrong. Please try again or message us on Instagram or WhatsApp.')}
 }
