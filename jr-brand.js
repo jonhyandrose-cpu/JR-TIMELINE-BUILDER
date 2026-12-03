@@ -75,6 +75,7 @@ const ES=[
 const RX=[[/^Sign & pay (\$[\d,.]+) retainer$/,'Firmar y pagar anticipo de $1'],[/^Pay (\$[\d,.]+) retainer & book$/,'Pagar anticipo de $1 y reservar'],[/^Pay (\$[\d,.]+) retainer & book with Wise$/,'Pagar anticipo de $1 con Wise'],
  [/^Paid (.+)$/,'Pagado $1'],[/^Balance (\$[\d,.]+)$/,'Saldo $1'],[/^Pay now · (.+)$/,'Pagar ahora · $1']];
 const exact=a=>a.length<10&&a.indexOf(' ')<0;
+ES.sort((a,b)=>b[0].length-a[0].length);
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const MEN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const reDate=new RegExp('\\b('+MEN.join('|')+') (\\d{1,2}), (\\d{4})','g');
