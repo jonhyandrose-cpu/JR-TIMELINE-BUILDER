@@ -235,7 +235,7 @@ async function init(){
   const q=new URLSearchParams(location.search),sl=slug();
   if(q.get('paid')&&(sl==='booked'||!sl)){let st={};try{st=JSON.parse(localStorage.getItem('jrWedding')||'{}')}catch(e){}if(st.slug){location.replace('/wedding/'+encodeURIComponent(st.slug)+'?paid=1');return}showDone(null);return}
   if(!sl||sl==='booked'){$('loading').textContent='This link is not complete. Please use the link we sent you.';return}
-  try{B=await rpc('get_wedding_booking',{p_slug:sl})}catch(e){B=null}
+  try{B=await rpc('get_wedding_booking',{p_slug:sl,p_studio:!!q.get('studio')})}catch(e){B=null}
   if(!B){$('loading').innerHTML='We could not find this booking.<br>Please message us and we\'ll send you a fresh link.';return}
   {const JRH='weddings.jonhyandrosephotography.com',VVH='portal.velvetvowsstudio.com',h=location.hostname,want=B.brand==='vv'?VVH:JRH;if((h===JRH||h===VVH)&&h!==want){location.replace('https://'+want+'/'+encodeURIComponent(sl)+location.search+location.hash);return}}
   cover(B);if(window.JRBrand)JRBrand.set(B);
