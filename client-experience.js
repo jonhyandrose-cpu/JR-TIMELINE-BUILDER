@@ -632,14 +632,31 @@ async function markSent(){
   if(st.client_view.sent_at)return;st.client_view.sent_at=new Date().toISOString();
   try{await fetch(API+'?id=eq.'+st.id,{method:'PATCH',headers:{...headers(),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({client_view:st.client_view})});
     const A=ALL().find(t=>t.id===st.id);if(A)A.client_view=st.client_view;const b=document.getElementById('jrAutoDraft');if(b)b.remove()}catch(e){}
+  autoDraftBanner();
 }
+async function unmarkSent(){
+  const st=S();if(!st||!st.id||!st.client_view)return;delete st.client_view.sent_at;
+  try{await fetch(API+'?id=eq.'+st.id,{method:'PATCH',headers:{...headers(),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({client_view:st.client_view})});
+    const A=ALL().find(t=>t.id===st.id);if(A)A.client_view=st.client_view}catch(e){}
+  const b=document.getElementById('jrAutoDraft');if(b)b.remove();
+}
+/* Estado de envío de CUALQUIER timeline: "Ya se lo envié" se sincroniza con Finanzas, Pendientes y avisos */
 function autoDraftBanner(){
-  const st=S(),body=document.querySelector('.editorBody');if(!st||!body||document.getElementById('jrAutoDraft'))return;
-  const ad=st.client_view&&st.client_view.auto_draft;if(!ad||st.client_view.sent_at)return;
-  const d=document.createElement('div');d.id='jrAutoDraft';d.className='jrX-done';d.style.cssText='margin:0 0 18px;background:#fbf4ec;color:#7a5a2e';
-  d.innerHTML='<b>Timeline base automático</b> · armado con su cuestionario de Studio Ninja'+(ad.at?' ('+new Date(ad.at).toLocaleDateString('es-MX',{day:'numeric',month:'short'})+')':'')+'. Revísalo y mándalo con <b>Send to couple</b>. Te lo recordaré cada día hasta que lo envíes. <button type="button" class="jrX-mini" id="jrMarkSent" style="margin-left:6px">Ya lo envié</button>';
+  const st=S(),body=document.querySelector('.editorBody');if(!st||!st.id||!body)return;
+  const cv=st.client_view&&typeof st.client_view==='object'?st.client_view:{},ad=cv.auto_draft,sent=cv.sent_at;
+  const old=document.getElementById('jrAutoDraft');const sig=(sent||'')+'|'+st.id;
+  if(old){if(old.dataset.sig===sig)return;old.remove()}
+  const d=document.createElement('div');d.id='jrAutoDraft';d.dataset.sig=sig;d.className='jrX-done';
+  if(sent){const dt=new Date(sent);
+    d.style.cssText='margin:0 0 18px;background:#eef3ec;color:#3f5a3c;display:flex;align-items:center;gap:10px;flex-wrap:wrap';
+    d.innerHTML='<span style="flex:1">✓ <b>Enviado a la pareja</b> el '+dt.toLocaleDateString('es-MX',{day:'numeric',month:'short'})+' · ya está en Finanzas y en tus avisos</span><button type="button" class="jrX-mini" id="jrUnSent">Deshacer</button>';
+  }else{
+    d.style.cssText='margin:0 0 18px;background:#fbf4ec;color:#7a5a2e;display:flex;align-items:center;gap:10px;flex-wrap:wrap';
+    d.innerHTML='<span style="flex:1">'+(ad?'<b>Timeline base automático</b> · armado con su cuestionario'+(ad.at?' ('+new Date(ad.at).toLocaleDateString('es-MX',{day:'numeric',month:'short'})+')':'')+'. ':'')+'<b>Aún no está marcado como enviado.</b> Si ya se lo mandaste (desde aquí, Gmail o WhatsApp), márcalo para que Finanzas y tus avisos lo sepan.</span><button type="button" class="jrX-mini" id="jrMarkSent" style="background:#191816;color:#fff;border-color:#191816">✓ Ya se lo envié</button>';
+  }
   const c=document.getElementById('jrXCheck');(c||body.firstChild).insertAdjacentElement('beforebegin',d);
-  d.querySelector('#jrMarkSent').onclick=()=>{markSent();toast('Marcado como enviado ✓')};
+  const m=d.querySelector('#jrMarkSent');if(m)m.onclick=async()=>{m.disabled=true;await markSent();toast('Marcado como enviado ✓ · avisado en Finanzas')};
+  const u=d.querySelector('#jrUnSent');if(u)u.onclick=async()=>{if(!confirm('¿Quitar la marca de enviado?'))return;await unmarkSent();toast('Marcado como no enviado')};
 }
 
 /* ---------- dashboard: response status ---------- */
