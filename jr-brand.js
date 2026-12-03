@@ -7,6 +7,8 @@ const VV=[
   ['Jonhy & Rose Photography','Velvet Vows Studio'],['JONHY & ROSE PHOTOGRAPHY STUDIO','VELVET VOWS STUDIO'],
   ['JONHY & ROSE','VELVET VOWS'],['Jonhy & Rose','Velvet Vows'],['Jonhy and Rose','Velvet Vows'],['J&R Wedding','VV Wedding'],['J&R Portal','VV Portal'],
   ['Photographer · Velvet Vows Studio','Representante legal · Velvet Vows Studio'],['Fotógrafo · Velvet Vows Studio','Representante legal · Velvet Vows Studio']];
+/* PIC · Photographer in Cancún (equipo by Jonhy & Rose): solo cambia lo que se ve como marca; el contrato sigue a nombre de Jonhy & Rose Photography Studio. */
+const PICX=[['Send to Jonhy & Rose','Send to PIC'],['Enviar a Jonhy & Rose','Enviar a PIC'],['J&R Wedding','PIC'],['J&R Portal','PIC Portal']];
 /* Español: frases completas primero (más largas antes), luego fragmentos. */
 const ES=[
  ['Loading your booking…','Cargando su reserva…'],
@@ -83,8 +85,10 @@ let C=null,busy=false;
 const amp=s=>s.replace(/&amp;/g,'&');
 function tx(t){
   if(!t||!C)return t;let o=t;
+  if(C.pic){if(o.trim()==='JONHY & ROSE')o=o.replace('JONHY & ROSE','PIC · BY JONHY & ROSE');PICX.forEach(([a,b])=>{if(o.indexOf(a)>-1)o=o.split(a).join(b)})}
   if(C.vv)VV.forEach(([a,b])=>{if(o.indexOf(a)>-1)o=o.split(a).join(b)});
   if(C.es){const tr=o.trim();RX.forEach(([r,b])=>{if(r.test(tr))o=o.replace(tr,tr.replace(r,b))});ES.forEach(([a,b])=>{if(exact(a)){if(o.trim()===a)o=o.replace(a,b)}else if(o.indexOf(a)>-1)o=o.split(a).join(b)});o=o.replace(reDate,(m,mo,d,y)=>d+' de '+MES[MEN.indexOf(mo)]+' de '+y)}
+  if(C.pic)o=o.split('Fotógrafo in Cancún').join('Photographer in Cancún').split('Fotógrafo in Cancun').join('Photographer in Cancun');
   if(C.mxn)o=o.replace(/\bUSD\b/g,'MXN');
   return o}
 function walk(root){
@@ -96,6 +100,20 @@ function walk(root){
     if(root.querySelectorAll)root.querySelectorAll('[placeholder],[title],[alt]').forEach(e=>['placeholder','title','alt'].forEach(a=>{const v=e.getAttribute(a);if(v){const t=tx(v);if(t!==v)e.setAttribute(a,t)}}));
   }finally{busy=false}}
 function theme(){
+  if(C.pic){
+    const st=document.createElement('style');st.textContent=
+     ':root{--gold:#efe9da;--taupe:#8a7a55}.cover{background:#c4b896!important}.cover:before{border-color:rgba(255,255,255,.35)!important}'+
+     '.cover .mono{filter:none!important;height:auto!important;width:230px;max-width:70%;opacity:1!important}.cover .k{color:#fff!important;letter-spacing:.18em}.cover .meta{color:rgba(255,255,255,.9)!important}'+
+     '.btn:not(.light){background:#191816!important;border-color:#191816!important}.note,.pvNote{border-left-color:#c4b896!important}';
+    document.head.appendChild(st);
+    document.querySelectorAll('img.mono').forEach(i=>{i.src='/pic-lockup-white.png?v=1';i.alt='PIC · Photographer in Cancún'});
+    document.querySelectorAll('.cover .k').forEach(k=>k.textContent='by Jonhy & Rose Photography Studio');
+    document.querySelectorAll('img[src*="portal-icon"]').forEach(i=>i.src='/pic-app-180.png?v=1');
+    const fav=(sel,href)=>document.querySelectorAll(sel).forEach(l=>l.href=href);
+    fav('link[rel=icon]','/pic-app-180.png?v=1');fav('link[rel=apple-touch-icon]','/pic-app-180.png?v=1');
+    document.querySelectorAll('meta[name=apple-mobile-web-app-title],meta[name=application-name]').forEach(m=>m.content='PIC');
+    const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content='#c4b896';
+  }
   if(C.vv){
     const st=document.createElement('style');st.textContent=
      ':root{--gold:#d2cfbf;--taupe:#7b2324}.cover{background:#7b2324!important}.cover:before{border-color:rgba(210,207,191,.35)!important}'+
@@ -114,8 +132,8 @@ function theme(){
   document.title=tx(document.title);
 }
 window.JRBrand={
-  set(b){if(!b)return;const c={vv:b.brand==='vv',es:b.lang==='es',mxn:b.currency==='MXN',transfer:b.transfer_info||''};
-    if(!c.vv&&!c.es&&!c.mxn){C=null;return}C=c;theme();walk(document.body);
+  set(b){if(!b)return;const c={pic:b.brand==='pic',vv:b.brand==='vv',es:b.lang==='es',mxn:b.currency==='MXN',transfer:b.transfer_info||''};
+    if(!c.pic&&!c.vv&&!c.es&&!c.mxn){C=null;return}C=c;theme();walk(document.body);
     if(!this._mo){this._mo=new MutationObserver(ms=>{if(busy||!C)return;ms.forEach(m=>{if(m.type==='characterData')walk(m.target);else m.addedNodes.forEach(n=>walk(n))})});
       this._mo.observe(document.body,{childList:true,subtree:true,characterData:true});
       const _a=window.alert,_c=window.confirm;window.alert=m=>_a(tx(String(m)));window.confirm=m=>_c(tx(String(m)))}},
