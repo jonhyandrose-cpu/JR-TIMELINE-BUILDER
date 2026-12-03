@@ -163,7 +163,7 @@ function home(){
 const WISE_URL='https://wise.com/pay/me/jonathana1856';
 function wiseOff(b){return b<500?0:b<2000?40:b<4000?75:150}
 function wiseCard(){const b=bal();if(b<=0)return '';
-  if(P.currency==='MXN')return P.transfer_info?'<div class="wiseCard"><div class="wiseT">Transferencia bancaria</div><div class="wiseHow" style="white-space:pre-line;margin:6px 0 8px">'+esc(P.transfer_info)+'</div><div class="wiseRow"><span>Monto <b>$'+b.toLocaleString('en-US')+' MXN</b></span><button type="button" class="wiseCopy" onclick="navigator.clipboard&&navigator.clipboard.writeText('+JSON.stringify(P.transfer_info).replace(/"/g,'&quot;')+');this.textContent=\'✓\'">Copiar</button></div><div class="wiseHow">Pongan su nombre en el concepto y mándennos el comprobante.</div></div>':'';
+  if(P.currency==='MXN')return P.transfer_info?'<div class="wiseCard"><div class="wiseT">Transferencia bancaria</div><div class="wiseHow" style="white-space:pre-line;margin:6px 0 8px">'+esc(P.transfer_info)+'</div><div class="wiseRow"><span>Monto <b>$'+b.toLocaleString('en-US')+' MXN</b></span><button type="button" class="wiseCopy" onclick="navigator.clipboard&&navigator.clipboard.writeText('+JSON.stringify(P.transfer_info).replace(/"/g,'&quot;')+');this.textContent=\'✓\'">Copiar</button></div><div class="wiseHow">Pongan su nombre en el concepto y, cuando transfieran, suban aquí la captura del comprobante.</div>'+(window.JRProof?JRProof.html(false):'')+'</div>':'';
   if(isS())return '<div class="alt">Prefer Wise? <a href="'+WISE_URL+'" target="_blank" rel="noopener">Pay with Wise</a> and send us the receipt.</div>';
   const off=wiseOff(b),amt=b-off,a=usd(amt);
   return '<div class="wiseCard"><div class="wiseT">'+(off?'Save '+usd(off).replace(' USD','')+' paying with <span class="wiseW">Wise</span>':'Pay with <span class="wiseW">Wise</span>')+'</div>'+
@@ -236,6 +236,7 @@ function timeline(){
 function render(){
   const v=view,box=$('ptBody');
   box.innerHTML=({home,invoice,contract,questionnaire,timeline}[v]||home)();
+  if(window.JRProof&&P.currency==='MXN'&&box.querySelector('.jrp')){JRProof.bind(box,P.slug,'balance');(typeof rpc==='function'?rpc('proof_status',{p_slug:P.slug}):Promise.resolve(null)).then(r=>{if(r&&r.balance){const bx=box.querySelector('.jrpBox');if(bx){bx.style.display='none';bx.insertAdjacentHTML('beforebegin','<div class="jrpOk" style="margin-top:12px;padding:12px 14px;border-radius:12px;background:#eef5ea;color:#2f5d27;font-size:14px">✓ <b>Comprobante recibido.</b> Lo estamos confirmando con el banco.</div>')}}}).catch(()=>{})}
   if(window.jrTrack&&['invoice','contract','questionnaire','timeline'].includes(v))jrTrack('view_'+v);
   if(v==='contract')fillContract();
   window.scrollTo(0,v==='home'?0:$('ptBody').offsetTop-10);
