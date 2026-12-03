@@ -36,7 +36,7 @@ const ES=[
  ['retainer is non-refundable and applied to our total, and the remaining balance is due no later than 30 days before our wedding.','no es reembolsable y se descuenta de nuestro total, y que el saldo se liquida a más tardar 30 días antes de nuestra boda.'],
  ['We accept the essentials above. We understand the','Aceptamos lo esencial de arriba. Entendemos que el anticipo de'],
  ['retainer is non-refundable and applied to our total, and the remaining balance is due no later than 30 days before our wedding. Our full agreement will be waiting in our portal to read and sign.','no es reembolsable y se descuenta de nuestro total, y que el saldo se liquida a más tardar 30 días antes de nuestra boda. Nuestro contrato completo estará en nuestro portal para leerlo y firmarlo.'],
- ['Other ways to pay','Otras formas de pago'],['Card · Clip','Tarjeta · Clip'],['Bank transfer','Transferencia bancaria'],
+ ['Other ways to pay','Otras formas de pago'],['🔒 Secure checkout by Stripe · card, Apple Pay, Google Pay','🔒 Pago seguro con Stripe · tarjeta, Apple Pay, Google Pay'],['Card · Clip','Tarjeta · Clip'],['Bank transfer','Transferencia bancaria'],
  ['🔒 Secure card payment · Visa, Mastercard, Amex','🔒 Pago seguro con tarjeta · Visa, Mastercard, Amex'],
 ['Thank you for trusting us with your day.','Gracias por confiarnos su día.'],
  ['Confirmed','Confirmado'],['You\'re booked!','¡Su fecha está apartada!'],['Date secured','Fecha apartada'],['Your retainer has been received.','Recibimos su anticipo.'],

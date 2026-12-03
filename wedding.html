@@ -207,8 +207,8 @@ details.ag[open] summary:after{content:"–"}
     <div class="sign"><p>Thank you for trusting us with your day.</p><div class="name">Looking forward to your day,</div><small>JONHY &amp; ROSE</small></div>
   </div>
 </main>
-<script src="/jr-brand.js?v=1"></script>
-<script src="/portal.js?v=15"></script>
+<script src="/jr-brand.js?v=2"></script>
+<script src="/portal.js?v=16"></script>
 <script>
 const RPC='https://eiivhnfalyhoyujwpzzq.supabase.co/rest/v1/rpc/',KEY='sb_publishable_Wr4xUrtN3XRhozHW-pwGPA_y3XlNECV',PAYLINK='https://buy.stripe.com/5kQ8wO9wWa2J3nJ2BM1Fe24';
 const $=id=>document.getElementById(id);
@@ -276,15 +276,15 @@ async function printSigned(){if(!$('agBody').innerHTML&&B)await renderAgreement(
 function printAg(){$('ag').open=true;setTimeout(()=>print(),50)}
 function agText(){const d=$('ag'),o=d.open,h=d.classList.contains('hide');d.classList.remove('hide');d.open=true;const t=$('agHead').innerText+'\n\n'+$('agBody').innerText+'\n\nThis agreement is valid exclusively for the wedding of '+B.couple+'.';d.open=o;if(h)d.classList.add('hide');return t}
 const WISE='https://wise.com/pay/me/jonathana1856';
-function payMethods(){if(B.currency==='MXN'){let m=Array.isArray(B.pay_methods)&&B.pay_methods.length?B.pay_methods.slice():['clip','transferencia'];if(!B.clip_url)m=m.filter(x=>x!=='clip');if(!B.transfer_info)m=m.filter(x=>x!=='transferencia');if(!m.length)m=B.clip_url?['clip']:['transferencia'];return ['clip','transferencia'].filter(x=>m.includes(x))}
+function payMethods(){if(B.currency==='MXN'){const O=['transferencia','clip','stripe'];let m=Array.isArray(B.pay_methods)&&B.pay_methods.length?B.pay_methods.slice():O.slice();if(!B.clip_url)m=m.filter(x=>x!=='clip');if(!B.transfer_info)m=m.filter(x=>x!=='transferencia');if(!B.stripe_url)m=m.filter(x=>x!=='stripe');if(!m.length)m=B.transfer_info?['transferencia']:B.clip_url?['clip']:['stripe'];return O.filter(x=>m.includes(x))}
   let m=Array.isArray(B.pay_methods)&&B.pay_methods.length?B.pay_methods.slice():['clip','stripe','wise'];if(!B.clip_url)m=m.filter(x=>x!=='clip');if(!m.length)m=['stripe'];return ['clip','stripe','wise'].filter(x=>m.includes(x))}
 function payUI(){
   const ret='$'+(B.retainer_usd||300),pm=payMethods(),first=pm[0],sig=needSig();
   $('payb').innerHTML='<span>'+(sig?'Sign &amp; pay ':'Pay ')+ret+' retainer'+(sig?'':' &amp; book')+(first==='wise'?' with Wise':'')+'</span>';
   if(B.currency==='MXN')$('payb').innerHTML='<span>'+(sig?'Firmar y pagar':'Pagar')+' anticipo de $'+Number(B.retainer_usd||3000).toLocaleString('en-US')+' MXN'+(first==='transferencia'?' por transferencia':'')+'</span>';
-  $('payLock').textContent=first==='transferencia'?'🏦 Transferencia bancaria a nuestra cuenta':first==='clip'?'🔒 Secure card payment · Visa, Mastercard, Amex':first==='stripe'?'🔒 Secure checkout by Stripe · card, Apple Pay, Google Pay':'🔒 Pay securely with Wise';
+  $('payLock').textContent=first==='transferencia'?'🏦 Transferencia bancaria a nuestra cuenta':B.currency==='MXN'&&first==='clip'?'🔒 Pago seguro con tarjeta · Clip':B.currency==='MXN'&&first==='stripe'?'🔒 Pago seguro con Stripe · tarjeta, Apple Pay, Google Pay':first==='clip'?'🔒 Secure card payment · Visa, Mastercard, Amex':first==='stripe'?'🔒 Secure checkout by Stripe · card, Apple Pay, Google Pay':'🔒 Pay securely with Wise';
   const alt=pm.slice(1);
-  $('payAlt').innerHTML=alt.length?'<div class="num" style="text-align:center;margin:18px 0 8px">Other ways to pay</div>'+alt.map((m,i)=>'<button class="btn light" type="button"'+(i?' style="margin-top:8px"':'')+' onclick="pay(\''+m+'\')">'+(m==='stripe'?'Card, Apple Pay or Google Pay · Stripe':m==='wise'?'Pay with Wise':m==='transferencia'?'Bank transfer':'Card · Clip')+'</button>').join(''):'';
+  $('payAlt').innerHTML=alt.length?'<div class="num" style="text-align:center;margin:18px 0 8px">Other ways to pay</div>'+alt.map((m,i)=>'<button class="btn light" type="button"'+(i?' style="margin-top:8px"':'')+' onclick="pay(\''+m+'\')">'+(m==='stripe'?(B.currency==='MXN'?'Tarjeta, Apple Pay o Google Pay · Stripe':'Card, Apple Pay or Google Pay · Stripe'):m==='wise'?'Pay with Wise':m==='transferencia'?'Bank transfer':B.currency==='MXN'?'Tarjeta · Clip':'Card · Clip')+'</button>').join(''):'';
 }
 function awaiting(m){
   $('main').classList.add('hide');let w=$('await');
@@ -316,6 +316,7 @@ async function pay(m){
     await rpc('submit_wedding_booking',{p_slug:B.slug,p:{name1:$('n1').value,last1:$('l1').value,name2:$('n2').value,last2:$('l2').value,email:em,phone:$('ph').value,phone2:$('ph2').value,country:$('co').value,guests:$('gu').value,planner:$('pl').value,ceremony_time:$('ct').value,notes:$('nt').value}});
     if(needSig()){const r=await rpc('sign_wedding_booking',{p_slug:B.slug,p_name:$('sg1').value.trim(),p_email:em,p_agreement:agText(),p_ua:navigator.userAgent});Object.assign(B,r||{})}
     try{localStorage.setItem('jrWedding',JSON.stringify({couple:B.couple,meta:$('cMeta').innerHTML,slug:B.slug}))}catch(e){}
+    if(m==='stripe'&&B.currency==='MXN'&&B.stripe_url){location.href=B.stripe_url+(B.stripe_url.includes('?')?'&':'?')+'client_reference_id='+encodeURIComponent(B.slug)+'&prefilled_email='+encodeURIComponent(em);return}
     if(m==='stripe'){location.href=PAYLINK+'?client_reference_id='+encodeURIComponent(B.slug)+'&prefilled_email='+encodeURIComponent(em);return}
     try{await rpc('choose_wedding_pay',{p_slug:B.slug,p_choice:m})}catch(e){}
     B.pay_choice=m;
