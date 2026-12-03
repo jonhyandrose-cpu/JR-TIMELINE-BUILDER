@@ -163,6 +163,7 @@ function home(){
 const WISE_URL='https://wise.com/pay/me/jonathana1856';
 function wiseOff(b){return b<500?0:b<2000?40:b<4000?75:150}
 function wiseCard(){const b=bal();if(b<=0)return '';
+  if(P.currency==='MXN')return P.transfer_info?'<div class="wiseCard"><div class="wiseT">Transferencia bancaria</div><div class="wiseHow" style="white-space:pre-line;margin:6px 0 8px">'+esc(P.transfer_info)+'</div><div class="wiseRow"><span>Monto <b>$'+b.toLocaleString('en-US')+' MXN</b></span><button type="button" class="wiseCopy" onclick="navigator.clipboard&&navigator.clipboard.writeText('+JSON.stringify(P.transfer_info).replace(/"/g,'&quot;')+');this.textContent=\'✓\'">Copiar</button></div><div class="wiseHow">Pongan su nombre en el concepto y mándennos el comprobante.</div></div>':'';
   if(isS())return '<div class="alt">Prefer Wise? <a href="'+WISE_URL+'" target="_blank" rel="noopener">Pay with Wise</a> and send us the receipt.</div>';
   const off=wiseOff(b),amt=b-off,a=usd(amt);
   return '<div class="wiseCard"><div class="wiseT">'+(off?'Save '+usd(off).replace(' USD','')+' paying with <span class="wiseW">Wise</span>':'Pay with <span class="wiseW">Wise</span>')+'</div>'+
