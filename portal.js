@@ -135,7 +135,7 @@ function calCard(only){
 }
 
 // ---------- Pantallas ----------
-function portalUrl(v){return (P.brand==='vv'?'https://portal.velvetvowsstudio.com/':PORTAL)+(P.slug||'')+(v?'#'+v:'')}
+function portalUrl(v){return (P.brand==='vv'?'https://portal.velvetvowsstudio.com/':P.brand==='pic'?'https://picby.jonhyandrosephotography.com/':PORTAL)+(P.slug||'')+(v?'#'+v:'')}
 function back(){return '<button class="ptBack" type="button" onclick="JRPortal.go(\'home\')">← Menu</button>'}
 function item(v,ic,t,sub,st,cls){return '<button class="ptItem" type="button" onclick="JRPortal.go(\''+v+'\')"><span class="ic">'+ic+'</span><span class="tx"><b>'+t+'</b><small>'+sub+'</small></span>'+(st?'<span class="st '+(cls||'')+'">'+st+'</span>':'')+'</button>'}
 function standalone(){try{return window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}}
@@ -271,7 +271,7 @@ function signSheet(){
   $('ssLaterGo').onclick=()=>{try{localStorage.setItem(k,String(Date.now()))}catch(e){}if(API.signLater)API.signLater(P);close()};
 }
 const JRPortal={
-  start(p,api){P=p;API=api;css();try{document.title=P.brand==='vv'?(P.lang==='es'?'Nuestra boda':'Our wedding')+' · Velvet Vows':(isS()?'Your session':'Our wedding')+' · Jonhy & Rose';if(isS()){const m=document.querySelector('meta[name=apple-mobile-web-app-title]');if(m)m.content='J&R Portal'}}catch(e){}
+  start(p,api){P=p;API=api;css();try{document.title=P.brand==='vv'?(P.lang==='es'?'Nuestra boda':'Our wedding')+' · Velvet Vows':P.brand==='pic'?(P.lang==='es'?(isS()?'Su sesión':'Nuestra boda'):(isS()?'Your session':'Our wedding'))+' · PIC':(isS()?'Your session':'Our wedding')+' · Jonhy & Rose';if(isS()){const m=document.querySelector('meta[name=apple-mobile-web-app-title]');if(m)m.content='J&R Portal'}}catch(e){}
     $('cTitle').textContent=P.couple;
     const days=Math.ceil((wd()-new Date())/864e5);
     $('cMeta').innerHTML=dfmt(wd())+(P.session_time?' · '+esc(P.session_time):'')+(P.venue?'<br>'+esc(P.venue):'')+(days>0?'<div class="count">'+days+'</div><div class="cu">days to go</div>':'');
