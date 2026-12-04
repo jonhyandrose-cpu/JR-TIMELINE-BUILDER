@@ -128,10 +128,11 @@ function ics(list){
     'BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:'+f(e.title)+'\r\nTRIGGER:-P'+Math.abs(e.alarm)+'D\r\nEND:VALARM\r\nEND:VEVENT\r\n'});
   return o+'END:VCALENDAR\r\n';
 }
-function icsHref(list){return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(ics(list))}
+function b64u(t){const b=new TextEncoder().encode(t);let s='';b.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function icsHref(list){return '/api/ics?n='+encodeURIComponent((list[0]&&list[0].id||'event')+'-'+(P.slug||''))+'&d='+b64u(ics(list))}
 function calCard(only){
   const ev=events().filter(e=>!only||only.includes(e.id));
-  return '<div class="card"><div class="num" style="margin-bottom:2px">Add to your calendar</div>'+ev.map(e=>'<div class="calRow"><div><b>'+esc(e.label)+'</b><small>'+esc(e.sub)+'</small></div><div class="calBtns"><a target="_blank" rel="noopener" href="'+gUrl(e)+'">Google</a><a download="'+e.id+'-jonhy-rose.ics" href="'+icsHref([e])+'">Apple · Outlook</a></div></div>').join('')+'</div>';
+  return '<div class="card"><div class="num" style="margin-bottom:2px">Add to your calendar</div>'+ev.map(e=>'<div class="calRow"><div><b>'+esc(e.label)+'</b><small>'+esc(e.sub)+'</small></div><div class="calBtns"><a target="_blank" rel="noopener" href="'+gUrl(e)+'">Google</a><a href="'+icsHref([e])+'">Apple · Outlook</a></div></div>').join('')+'</div>';
 }
 
 // ---------- Pantallas ----------
