@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Check your date · Velvet Vows</title>
+<meta name="description" content="Wedding photo & film in Cancún, Riviera Maya and Tulum. Check if your date is available.">
+<meta name="theme-color" content="#7b2324">
+<link rel="icon" type="image/png" href="/vv-icon-180.png"><link rel="apple-touch-icon" href="/vv-icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--acc:#7b2324;--ink:#2a1d1f;--mut:#7d6b66;--bg:#f6f1ea;--line:#e4d9cb;--card:#fffdf9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.top{background:var(--acc);color:#f6f1ea;text-align:center;padding:calc(34px + env(safe-area-inset-top)) 22px 40px}
+.top img{width:150px;height:auto;filter:brightness(0) invert(.96)}
+.top h1{font:400 clamp(34px,8vw,48px)/1.08 "Cormorant Garamond",Georgia,serif;margin:18px 0 8px}
+.top h1 em{font-style:italic}
+.top p{max-width:42ch;margin:0 auto;opacity:.9}
+.lang{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;display:flex;gap:4px}
+.lang button{background:transparent;border:1px solid rgba(246,241,234,.5);color:#f6f1ea;border-radius:999px;padding:6px 12px;font:500 12px Jost;cursor:pointer;min-height:34px}
+.lang button.on{background:#f6f1ea;color:var(--acc)}
+main{max-width:600px;margin:-22px auto 0;padding:0 16px calc(40px + env(safe-area-inset-bottom));position:relative}
+form,.done{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 20px}
+label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:0 0 16px;font-weight:500}
+label small{text-transform:none;letter-spacing:0;font-weight:300}
+input,select,textarea{display:block;width:100%;margin-top:6px;font:300 16px Jost,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 13px;min-height:48px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+.chk{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;margin:-8px 0 16px;color:var(--ink)}
+.chk input{width:20px;min-height:20px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:10px 14px;font:400 14px Jost;cursor:pointer;min-height:44px}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.go{width:100%;border:0;border-radius:999px;background:var(--acc);color:#fff;font:500 14px Jost;letter-spacing:.16em;text-transform:uppercase;padding:16px;min-height:52px;cursor:pointer;margin-top:6px}
+.go:disabled{opacity:.6}
+.err{color:#a3241f;font-size:14px;margin:10px 0 0;display:none}
+.note{color:var(--mut);font-size:13px;text-align:center;margin:14px 0 0}
+.done{text-align:center;display:none}
+.done h2{font:400 34px/1.1 "Cormorant Garamond",serif;margin:6px 0 10px}
+.done .ig{display:inline-block;margin-top:14px;color:var(--acc);font-weight:500;text-decoration:none;border-bottom:1px solid currentColor}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+</style></head><body>
+<header class="top">
+  <div class="lang"><button type="button" data-l="en" class="on">EN</button><button type="button" data-l="es">ES</button></div>
+  <img id="logo" src="/vv-wordmark-red.png" alt="Velvet Vows">
+  <h1 data-t="h1">Let's check <em>your date</em></h1>
+  <p data-t="lead">Wedding photo &amp; film in Cancún, Riviera Maya and Tulum. Tell us about your day and we'll reply with availability and our collections.</p>
+</header>
+<main>
+  <form id="f" novalidate>
+    <label><span data-t="names">Your names</span><input id="names" autocomplete="name" placeholder="Emma &amp; James" required></label>
+    <div class="two">
+      <label><span data-t="email">Email</span><input id="email" type="email" autocomplete="email" inputmode="email" required></label>
+      <label><span data-t="phone">WhatsApp</span> <small data-t="opt">(optional)</small><input id="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+    </div>
+    <label><span data-t="date">Wedding date</span><input id="date" type="date"></label>
+    <label class="chk"><input id="nodate" type="checkbox"> <span data-t="nodate">We don't have an exact date yet</span></label>
+    <label id="dnW" style="display:none"><span data-t="dnote">Approximate date or season</span><input id="dnote" placeholder="Spring 2027"></label>
+    <div class="two">
+      <label><span data-t="venue">Venue or hotel</span><input id="venue" placeholder="Finest Playa Mujeres"></label>
+      <label><span data-t="guests">Guests</span> <small data-t="approx">(approx.)</small><input id="guests" inputmode="numeric" placeholder="80"></label>
+    </div>
+    <label><span data-t="cov">What would you love to have?</span>
+      <div class="chips" id="cov"></div></label>
+    <label><span data-t="heard">How did you find us?</span>
+      <select id="heard"></select></label>
+    <label><span data-t="msg">Tell us about your wedding</span> <small data-t="opt">(optional)</small><textarea id="msg" rows="4"></textarea></label>
+    <div class="hp"><input id="web" tabindex="-1" autocomplete="off"></div>
+    <button class="go" id="go" type="submit" data-t="send">Check availability</button>
+    <p class="err" id="err"></p>
+    <p class="note" data-t="reply">We usually reply within 24 hours.</p>
+  </form>
+  <div class="done" id="done">
+    <img src="/vv-icon-180.png" alt="" width="64" height="64" style="border-radius:50%">
+    <h2 data-t="thx">Thank you!</h2>
+    <p data-t="thx2">We received your details and we'll reply very soon with our availability and collections. Keep an eye on your inbox (and your spam folder, just in case).</p>
+    <a class="ig" href="https://www.instagram.com/velvetvowsstudio" data-t="ig">See our work on Instagram</a>
+  </div>
+</main>
+<script>
+{
+const SB='https://eiivhnfalyhoyujwpzzq.supabase.co',KEY='sb_publishable_Wr4xUrtN3XRhozHW-pwGPA_y3XlNECV';
+const host=location.hostname,brand=/velvetvows/.test(host)?'vv':/^picby\./.test(host)?'pic':/jonhyandrose/.test(host)?'jr':'vv';
+if(brand!=='vv'){const B={jr:['Jonhy & Rose','#191816','/app-icon-192.png','https://www.instagram.com/jonhyandrosephotography'],pic:['PIC · Photographer in Cancún','#191816','/pic-app-180.png','https://www.instagram.com/photographerincancun']}[brand];
+  document.documentElement.style.setProperty('--acc',B[1]);document.title=document.title.replace('Velvet Vows',B[0]);
+  const l=document.getElementById('logo');l.src=B[2];l.alt=B[0];l.style.cssText='width:72px;filter:none;border-radius:50%';
+  document.querySelector('.done img').src=B[2];document.querySelector('.ig').href=B[3];document.querySelector('meta[name=theme-color]').content=B[1]}
+const T={en:{h1:'Let\'s check <em>your date</em>',lead:'Wedding photo &amp; film in Cancún, Riviera Maya and Tulum. Tell us about your day and we\'ll reply with availability and our collections.',names:'Your names',email:'Email',phone:'WhatsApp',opt:'(optional)',date:'Wedding date',nodate:'We don\'t have an exact date yet',dnote:'Approximate date or season',venue:'Venue or hotel',guests:'Guests',approx:'(approx.)',cov:'What would you love to have?',heard:'How did you find us?',msg:'Tell us about your wedding',send:'Check availability',reply:'We usually reply within 24 hours.',thx:'Thank you!',thx2:'We received your details and we\'ll reply very soon with our availability and collections. Keep an eye on your inbox (and your spam folder, just in case).',ig:'See our work on Instagram',
+  covs:['Photography','Photo + Film','Photo + Film + Social content','Not sure yet'],heards:['Instagram','Wedding planner','Google','A friend','Other'],e1:'Please add your names and a valid email.',e2:'Something went wrong. Please try again or write to us on Instagram.'},
+ es:{h1:'Revisemos <em>su fecha</em>',lead:'Foto y video de bodas en Cancún, Riviera Maya y Tulum. Cuéntennos de su día y les respondemos con disponibilidad y nuestras colecciones.',names:'Sus nombres',email:'Correo',phone:'WhatsApp',opt:'(opcional)',date:'Fecha de la boda',nodate:'Aún no tenemos fecha exacta',dnote:'Fecha aproximada o temporada',venue:'Lugar u hotel',guests:'Invitados',approx:'(aprox.)',cov:'¿Qué les encantaría tener?',heard:'¿Cómo nos conocieron?',msg:'Cuéntennos de su boda',send:'Revisar disponibilidad',reply:'Normalmente respondemos en menos de 24 horas.',thx:'¡Gracias!',thx2:'Recibimos sus datos y muy pronto les respondemos con disponibilidad y colecciones. Revisen su correo (y la carpeta de spam, por si acaso).',ig:'Ver nuestro trabajo en Instagram',
+  covs:['Fotografía','Foto + Video','Foto + Video + Contenido para redes','Aún no sabemos'],heards:['Instagram','Wedding planner','Google','Un amigo','Otro'],e1:'Agreguen sus nombres y un correo válido.',e2:'Algo salió mal. Intenten de nuevo o escríbannos por Instagram.'}};
+let lang=/^es\b/i.test(navigator.language||'')&&brand!=='vv'?'es':'en',cov='';
+const $=id=>document.getElementById(id);
+const paint=()=>{const t=T[lang];document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;if(t[k]!=null)e.innerHTML=t[k]});
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+  const i=T.en.covs.indexOf(cov)>-1?T.en.covs.indexOf(cov):T.es.covs.indexOf(cov);
+  $('cov').innerHTML=t.covs.map((c,k)=>'<button type="button" data-k="'+k+'"'+(k===i?' class="on"':'')+'>'+c+'</button>').join('');
+  if(i>-1)cov=t.covs[i];
+  $('cov').querySelectorAll('button').forEach(b=>b.onclick=()=>{cov=t.covs[+b.dataset.k];$('cov').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+  const hv=$('heard').selectedIndex;$('heard').innerHTML='<option value=""></option>'+t.heards.map(h=>'<option>'+h+'</option>').join('');$('heard').selectedIndex=Math.max(0,hv)};
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;paint()});
+$('nodate').onchange=()=>{$('dnW').style.display=$('nodate').checked?'block':'none';$('date').disabled=$('nodate').checked};
+const p=new URLSearchParams(location.search);if(p.get('lang')==='es')lang='es';
+paint();
+$('f').addEventListener('submit',async e=>{e.preventDefault();const t=T[lang],err=$('err');err.style.display='none';
+  if($('web').value)return;
+  const body={brand,lang,names:$('names').value,email:$('email').value,phone:$('phone').value,wedding_date:$('nodate').checked?'':$('date').value,date_note:$('nodate').checked?$('dnote').value:'',venue:$('venue').value,guests:$('guests').value,coverage:cov,heard:$('heard').value+(p.get('src')?' · '+p.get('src'):''),message:$('msg').value};
+  if(body.names.trim().length<2||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email.trim())){err.textContent=t.e1;err.style.display='block';return}
+  $('go').disabled=true;
+  try{const r=await fetch(SB+'/rest/v1/rpc/submit_inquiry',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p:body})});
+    const j=await r.json();if(!r.ok||!j||!j.ok)throw 0;
+    $('f').style.display='none';$('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'})}
+  catch(_){err.textContent=t.e2;err.style.display='block';$('go').disabled=false}});
+}
+</script>
+</body></html>
