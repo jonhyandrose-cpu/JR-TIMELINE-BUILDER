@@ -215,27 +215,36 @@ let growPending=false;new MutationObserver(()=>{if(growPending)return;growPendin
 
 /* drag to reorder timeline rows (whole row moves, same as the old arrows) */
 function addGrips(){document.querySelectorAll('#app .editor #rows .timelineRow').forEach((row,i)=>{const mv=row.querySelector('.move');if(!mv||mv.querySelector('.sdGrip'))return;const g=document.createElement('button');g.type='button';g.className='sdGrip';g.setAttribute('aria-label','Drag to reorder');g.title='Drag to reorder';g.textContent='⠿';mv.prepend(g)})}
-let drag=null;
+let drag=null,raf=0;
+/* Arrastre fluido: la fila sigue al cursor exacto (también con scroll) y las demás se abren para hacerle espacio */
 document.addEventListener('pointerdown',e=>{
   const g=e.target.closest?.('#app .editor #rows .sdGrip');if(!g)return;e.preventDefault();
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   const row=g.closest('.timelineRow'),rows=[...document.querySelectorAll('#app .editor #rows .timelineRow')];
-  drag={row,from:rows.indexOf(row),to:rows.indexOf(row),y0:e.clientY,rows,line:document.createElement('div')};
-  drag.line.className='sdDropLine';row.parentElement.appendChild(drag.line);
+  const sy=window.scrollY,rb=row.getBoundingClientRect(),gap=rows.length>1?Math.max(0,(rows[1].getBoundingClientRect().top-rows[0].getBoundingClientRect().bottom)):0;
+  drag={row,from:rows.indexOf(row),to:rows.indexOf(row),y0:e.clientY,sy,rows,h:rb.height+gap,mids:rows.map(r=>{const b=r.getBoundingClientRect();return b.top+sy+b.height/2}),cy:e.clientY};
+  rows.forEach(r=>{if(r!==row)r.style.transition='transform .18s ease'});
   row.classList.add('sdDragging');try{g.setPointerCapture(e.pointerId)}catch(_){}
+  tick();
 });
-document.addEventListener('pointermove',e=>{
-  if(!drag)return;e.preventDefault();
-  drag.row.style.transform='translateY('+(e.clientY-drag.y0)+'px)';
-  let to=drag.rows.length;for(let k=0;k<drag.rows.length;k++){const r=drag.rows[k];if(r===drag.row)continue;const b=r.getBoundingClientRect();if(e.clientY<b.top+b.height/2){to=k;break}}
-  drag.to=to;const par=drag.row.parentElement.getBoundingClientRect(),ref=drag.rows[to];
-  const y=ref?ref.getBoundingClientRect().top:drag.rows[drag.rows.length-1].getBoundingClientRect().bottom;
-  drag.line.style.top=(y-par.top-1)+'px';
-  if(e.clientY<60)window.scrollBy(0,-12);else if(e.clientY>innerHeight-60)window.scrollBy(0,12);
-},{passive:false});
+function place(){
+  if(!drag)return;const docY=drag.cy+window.scrollY,dy=docY-(drag.y0+drag.sy);
+  drag.row.style.transform='translateY('+dy+'px)';
+  // destino según la posición original de cada fila (sin contar los desplazamientos)
+  const center=drag.mids[drag.from]+dy;let to=0;drag.mids.forEach((m,k)=>{if(k!==drag.from&&m<center)to++});
+  drag.to=to;
+  drag.rows.forEach((r,k)=>{if(k===drag.from)return;let t=0;if(drag.from<to&&k>drag.from&&k<=to)t=-drag.h;else if(to<drag.from&&k>=to&&k<drag.from)t=drag.h;r.style.transform=t?'translateY('+t+'px)':''});
+}
+function tick(){
+  if(!drag)return;const edge=70;let v=0;if(drag.cy<edge)v=-Math.ceil((edge-drag.cy)/5);else if(drag.cy>innerHeight-edge)v=Math.ceil((drag.cy-(innerHeight-edge))/5);
+  if(v)window.scrollBy(0,v);place();raf=requestAnimationFrame(tick);
+}
+document.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();drag.cy=e.clientY},{passive:false});
 function endDrag(){
-  if(!drag)return;const {from,row,line}=drag;let to=drag.to;drag=null;line.remove();row.classList.remove('sdDragging');row.style.transform='';
-  if(to>from)to--;if(to===from||typeof state==='undefined'||!state.timeline)return;
+  if(!drag)return;cancelAnimationFrame(raf);const {from,row,rows}=drag;const to=drag.to;drag=null;
+  rows.forEach(r=>{r.style.transition='';r.style.transform=''});row.classList.remove('sdDragging');
+  if(to===from||typeof state==='undefined'||!state.timeline)return;
+  try{if(typeof sync==='function')sync()}catch(_){}
   const [it]=state.timeline.splice(from,1);state.timeline.splice(to,0,it);renderEditor();
 }
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
