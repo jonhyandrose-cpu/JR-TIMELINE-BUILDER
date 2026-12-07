@@ -384,26 +384,30 @@ async function studioLinks(tb){
 }
 setInterval(()=>{const tb=document.querySelector('.top .toolbar');if(tb&&document.querySelector('.editorBody'))studioLinks(tb)},1500);
 /* ---------- Send to couple ---------- */
+const SB={jr:{name:'Jonhy & Rose',caps:'JONHY &amp; ROSE',foot:'JONHY &amp; ROSE PHOTOGRAPHY STUDIO · CANCÚN · RIVIERA MAYA',logo:null,color:'#191816',acct:'jonhyandrose@gmail.com',portal:'https://weddings.jonhyandrosephotography.com/'},
+ vv:{name:'Velvet Vows',caps:'VELVET VOWS',foot:'VELVET VOWS STUDIO · CANCÚN · RIVIERA MAYA',logo:'https://portal.velvetvowsstudio.com/vv-icon-180.png?v=1',color:'#7b2324',acct:'velvetvowstudio@gmail.com',portal:'https://portal.velvetvowsstudio.com/'},
+ pic:{name:'PIC · Photographer in Cancún',caps:'PIC · PHOTOGRAPHER IN CANCÚN',foot:'PIC · CANCÚN · BY JONHY &amp; ROSE PHOTOGRAPHY STUDIO',logo:'https://picby.jonhyandrosephotography.com/pic-app-180.png?v=1',color:'#191816',acct:'photographerincancun@gmail.com',portal:'https://picby.jonhyandrosephotography.com/'}};
+let BR=SB.jr;
 const firstNames=c=>clean(c).split(/\s*(?:&|and|y|\+)\s*/i).map(s=>s.split(' ')[0]).filter(Boolean).join(' & ')||'there';
 function templates(d,L,url){
   const names=firstNames(d.couple_name);
   const ready={subject:'Your wedding day timeline · '+clean(d.couple_name),
-    body:'Hi '+names+',\n\nYour wedding portal is ready! Inside you’ll find your photography timeline, built around your coverage and the sunset on your date, plus your Wedding Day Guide with everything to have ready for the getting ready. It stays up to date whenever something changes.\n\nTake a look when you have a moment. At the end of the page you can tap "Looks perfect" or let us know if anything needs a tweak. Feel free to share it with your planner, family and wedding party.'+'\n\nLooking forward to your day,\nJonhy & Rose'};
+    body:'Hi '+names+',\n\nYour wedding portal is ready! Inside you’ll find your photography timeline, built around your coverage and the sunset on your date, plus your Wedding Day Guide with everything to have ready for the getting ready. It stays up to date whenever something changes.\n\nTake a look when you have a moment. At the end of the page you can tap "Looks perfect" or let us know if anything needs a tweak. Feel free to share it with your planner, family and wedding party.'+'\n\nLooking forward to your day,\n'+BR.name};
   ready.lightPara=L&&L.reason==='ok'?'Good news about the light: your ceremony ends at '+fmtMin(L.cerEnd)+' and sunset is at '+fmtMin(L.sunset)+', so we\'ll have beautiful natural light for your photos.':'';
   const left=L&&L.reason==='ok'?Math.max(0,L.left):null;
   const light={subject:'A note about your wedding light · '+clean(d.couple_name),
-    body:'Hi '+names+',\n\nWe went through your timeline with a lot of care and wanted to share something important about the light.\n\n'+(left!=null?'Your ceremony is at '+fmtMin(L.cerStart)+' and the sun sets at '+fmtMin(L.sunset)+'. That leaves about '+left+' minutes of natural light after the ceremony, and we need around '+L.need+' minutes for '+(L.firstLook?'your family photos and sunset portraits':'your family, wedding party and couple portraits')+'.':'The time between your ceremony and sunset is very short for all the photos we have planned.')+(plansOn(S())?'\n\nWe prepared three simple plans in your wedding portal so you can choose what feels right. It takes two minutes. You\'ll also find your Wedding Day Guide there.':'\n\nA few options we\'d love you to consider:\n\n• '+(L&&L.firstLook?'Adding a little more time after the ceremony for portraits.':'A first look before the ceremony, so we can do your portraits and wedding party photos in beautiful light.')+'\n• Moving the ceremony a bit earlier, so every photo happens in natural light.\n• Keeping the current plan, knowing that some photos after sunset will use flash.\n\nYou can see your wedding light and reply right from your wedding portal, where you’ll also find your Wedding Day Guide. We\'re happy to talk it through anytime.')+'\n\nLooking forward to your day,\nJonhy & Rose'};
+    body:'Hi '+names+',\n\nWe went through your timeline with a lot of care and wanted to share something important about the light.\n\n'+(left!=null?'Your ceremony is at '+fmtMin(L.cerStart)+' and the sun sets at '+fmtMin(L.sunset)+'. That leaves about '+left+' minutes of natural light after the ceremony, and we need around '+L.need+' minutes for '+(L.firstLook?'your family photos and sunset portraits':'your family, wedding party and couple portraits')+'.':'The time between your ceremony and sunset is very short for all the photos we have planned.')+(plansOn(S())?'\n\nWe prepared three simple plans in your wedding portal so you can choose what feels right. It takes two minutes. You\'ll also find your Wedding Day Guide there.':'\n\nA few options we\'d love you to consider:\n\n• '+(L&&L.firstLook?'Adding a little more time after the ceremony for portraits.':'A first look before the ceremony, so we can do your portraits and wedding party photos in beautiful light.')+'\n• Moving the ceremony a bit earlier, so every photo happens in natural light.\n• Keeping the current plan, knowing that some photos after sunset will use flash.\n\nYou can see your wedding light and reply right from your wedding portal, where you’ll also find your Wedding Day Guide. We\'re happy to talk it through anytime.')+'\n\nLooking forward to your day,\n'+BR.name};
   return {ready,light};
 }
 function emailHTML(d,subjectBody,url,pay,payLabel){
   // Gmail-safe: no table/cell backgrounds (Gmail drops them); colors live on the links themselves.
   const paras=E(subjectBody).split(/\n\n+/).map(p=>p.replace(/\n/g,'<br>'));
   let signTop='Looking forward to your day,';
-  if(paras.length&&/Jonhy &amp; Rose\s*$/i.test(paras[paras.length-1])){const last=paras.pop();signTop=last.split('<br>')[0].replace(/Jonhy &amp; Rose\s*$/i,'').trim()||signTop}
+  const signRx=new RegExp(E(BR.name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*$','i');if(paras.length&&signRx.test(paras[paras.length-1])){const last=paras.pop();signTop=last.split('<br>')[0].replace(signRx,'').trim()||signTop}
   const origin=window.JR_PUBLIC_ORIGIN||location.origin;
-  const btn=(href,label,dark)=>'<div style="text-align:center;padding:10px 0 '+(dark?'28':'32')+'px"><a href="'+E(href)+'" style="display:inline-block;background-color:'+(dark?'#191816':'#ffffff')+';color:'+(dark?'#ffffff':'#191816')+';border:1px solid #191816;border-radius:999px;padding:15px 32px;font-size:12px;letter-spacing:2px;text-decoration:none;font-weight:bold">'+E(label.toUpperCase())+'</a></div>';
+  const btn=(href,label,dark)=>'<div style="text-align:center;padding:10px 0 '+(dark?'28':'32')+'px"><a href="'+E(href)+'" style="display:inline-block;background-color:'+(dark?BR.color:'#ffffff')+';color:'+(dark?'#ffffff':BR.color)+';border:1px solid '+BR.color+';border-radius:999px;padding:15px 32px;font-size:12px;letter-spacing:2px;text-decoration:none;font-weight:bold">'+E(label.toUpperCase())+'</a></div>';
   return '<div style="max-width:520px;margin:0 auto;font-family:Helvetica,Arial,sans-serif;color:#3a3631;text-align:left">'+
-  '<div style="text-align:center;padding:30px 0 6px"><img src="'+origin+'/app-icon-192.png?v=14" width="64" height="64" alt="Jonhy &amp; Rose" style="display:inline-block;width:64px;height:64px;border:0"></div>'+
+  '<div style="text-align:center;padding:30px 0 6px"><img src="'+(BR.logo||origin+'/app-icon-192.png?v=14')+'" width="64" height="64" alt="'+E(BR.name)+'" style="display:inline-block;width:64px;height:64px;border:0"></div>'+
   '<div style="text-align:center;font-size:10px;letter-spacing:4px;color:#8e7d6d;padding-top:14px">THE WEDDING DAY</div>'+
   '<div style="text-align:center;font-family:Georgia,\'Times New Roman\',serif;font-size:38px;line-height:44px;font-style:italic;color:#24231f;padding:10px 0 6px">'+E(d.couple_name)+'</div>'+
   '<div style="text-align:center;font-size:11px;line-height:19px;letter-spacing:2px;color:#72685e">'+E(String(d.wedding_date||'').toUpperCase())+'</div>'+
@@ -412,18 +416,19 @@ function emailHTML(d,subjectBody,url,pay,payLabel){
   btn(url,'View your timeline',true)+
   (pay?btn(pay,payLabel||'Make a payment',false):'')+
   '<div style="text-align:center;font-family:Georgia,\'Times New Roman\',serif;font-size:20px;font-style:italic;color:#5a524a">'+signTop+'</div>'+
-  '<div style="text-align:center;font-size:11px;letter-spacing:4px;color:#24231f;padding:6px 0 30px">JONHY &amp; ROSE</div>'+
-  '<div style="text-align:center;font-size:10px;letter-spacing:2px;color:#9c8d7b;border-top:1px solid #e8e3db;padding:16px 0">JONHY &amp; ROSE PHOTOGRAPHY STUDIO · CANCÚN · RIVIERA MAYA</div></div>';
+  '<div style="text-align:center;font-size:11px;letter-spacing:4px;color:#24231f;padding:6px 0 30px">'+BR.caps+'</div>'+
+  '<div style="text-align:center;font-size:10px;letter-spacing:2px;color:#9c8d7b;border-top:1px solid #e8e3db;padding:16px 0">'+BR.foot+'</div></div>';
 }
 async function openSend(){
   if(typeof sync==='function'){try{sync()}catch(e){}}
   const st=S();if(!st?.id||!st.public_slug){alert('Save Online first, then send it to the couple.');return}
-  const url=(window.JR_PUBLIC_ORIGIN||location.origin)+'/?timeline='+st.public_slug;
+  const info=await coupleEmail(st);BR=SB[(info&&info.brand)||'jr']||SB.jr;
+  const url=(BR!==SB.jr&&info&&info.slug)?BR.portal+info.slug+'#timeline':(window.JR_PUBLIC_ORIGIN||location.origin)+'/?timeline='+st.public_slug;
   const d={couple_name:st.couple_name,wedding_date:st.wedding_date};
   const L=lastLight&&lastLight.reason==='ok'?lastLight:await withLight(editorData());
   const T=templates(d,L,url);let cur=(L&&L.reason==='ok'&&L.status!=='ok')?'light':'ready';
   const m=document.createElement('div');m.className='jrX-modal';
-  m.innerHTML='<div class="jrX-sheet"><div class="eyebrow">Send to couple</div><h3>'+E(d.couple_name||'Timeline')+'</h3>'+
+  m.innerHTML='<div class="jrX-sheet"><div class="eyebrow">Send to couple'+(BR!==SB.jr?' · <b style="color:'+(BR===SB.vv?'#7b2324':'#a08f62')+'">'+E(BR.name)+'</b> · se envía desde '+E(BR.acct):'')+'</div><h3>'+E(d.couple_name||'Timeline')+'</h3>'+
     '<label>To</label><div style="display:flex;gap:8px"><input id="jrXTo" type="email" placeholder="Buscando su correo…" style="flex:1"><button type="button" class="jrX-mini" data-cpy="jrXTo">Copiar</button></div>'+
     '<label>CC</label><div style="display:flex;gap:8px"><input id="jrXCc" type="email" placeholder="(no tiene)" style="flex:1"><button type="button" class="jrX-mini" data-cpy="jrXCc">Copiar</button></div>'+
     '<div class="jrX-tabs"><button data-t="ready">Timeline ready</button><button data-t="light">Wedding light</button></div>'+
@@ -446,7 +451,7 @@ async function openSend(){
   const toEl=m.querySelector('#jrXTo'),ccEl=m.querySelector('#jrXCc');
   const upd=()=>{const plain=bod.value+'\n\nView your timeline: '+url+payTxt();m.querySelector('[data-x="wa"]').href='https://wa.me/?text='+encodeURIComponent(plain);m.querySelector('[data-x="mail"]').href='mailto:'+encodeURIComponent(clean(toEl.value)).replace(/%40/g,'@').replace(/%2C/gi,',')+'?'+(clean(ccEl.value)?'cc='+encodeURIComponent(clean(ccEl.value))+'&':'')+'subject='+encodeURIComponent(subj.value)+'&body='+encodeURIComponent(plain)};
   toEl.oninput=upd;ccEl.oninput=upd;
-  coupleEmail(st).then(r=>{if(!document.body.contains(m))return;if(r&&r.to){if(!toEl.value)toEl.value=r.to;if(!ccEl.value&&r.cc)ccEl.value=r.cc}else toEl.placeholder='Escribe su correo';upd()});
+  {const r=info;if(r&&r.to){toEl.value=r.to;if(r.cc)ccEl.value=r.cc}else toEl.placeholder='Escribe su correo'}
   subj.oninput=upd;bod.oninput=upd;payEl.oninput=upd;payLbl.oninput=upd;payOn.onchange=()=>{payBox.style.display=payOn.checked?'block':'none';upd();if(payOn.checked)payEl.focus()};
   {const pre=clean(S()?.client_view?.pay_url||'');if(pre&&!(S()?.client_view?.paid)){payEl.value=pre;payOn.checked=true;payBox.style.display='block'}}
   m.querySelectorAll('.jrX-tabs button').forEach(b=>b.onclick=()=>setT(b.dataset.t));
@@ -478,7 +483,7 @@ async function coupleEmail(st){const iso=wDateISO(st&&st.wedding_date);if(!iso)r
     return r.ok?await r.json():null}catch(e){return null}}
 function openGmailTo(to,cc,su){const q=(k,v)=>v?k+'='+encodeURIComponent(v):'';
   if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){location.href='googlegmail://co?'+[q('to',to),q('cc',cc),q('subject',su)].filter(Boolean).join('&');return}
-  window.open('https://mail.google.com/mail/?authuser=jonhyandrose@gmail.com&view=cm&fs=1&'+[q('to',to),q('cc',cc),q('su',su)].filter(Boolean).join('&'),'_blank')}
+  window.open('https://mail.google.com/mail/?authuser='+encodeURIComponent(BR.acct)+'&view=cm&fs=1&'+[q('to',to),q('cc',cc),q('su',su)].filter(Boolean).join('&'),'_blank')}
 
 /* ---------- Light plans A · B · C ---------- */
 const PK=['A','B','C'];
