@@ -30,6 +30,15 @@ const CSS=`
 .jrBar nav a{white-space:nowrap;font-size:13px;color:#191816;text-decoration:none;padding:7px 12px;border-radius:999px;border:1px solid #e3ddd3;background:#fff}
 .jrBar nav a.pay{background:#191816;color:#f6f3ee;border-color:#191816}
 #jrTimelineStart{scroll-margin-top:70px}
+.jrCover .wiseNote{margin-top:12px;font-size:13px;color:#cfc8bd}.jrCover .wiseNote b{color:#163300;background:#9fe870;border-radius:6px;padding:1px 7px;font-weight:700}
+.jrPayM{position:fixed;inset:0;z-index:100;background:rgba(10,10,10,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.jrPayM .sh{background:#f6f3ee;color:#191816;border-radius:22px;width:100%;max-width:420px;padding:24px 20px calc(20px + env(safe-area-inset-bottom));text-align:center;font-family:inherit}
+.jrPayM h3{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:400;font-size:30px;margin:4px 0 6px}
+.jrPayM p{font-size:13.5px;color:#6b6359;margin:0 0 16px}
+.jrPayM a{display:block;text-decoration:none;border-radius:14px;padding:14px 16px;margin-top:10px;text-align:left;border:1px solid #d9d2c7;color:#191816;background:#fff}
+.jrPayM a.w{background:#9fe870;border-color:#9fe870;color:#163300}
+.jrPayM a b{display:block;font-size:15px}.jrPayM a small{font-size:12.5px;opacity:.8}
+.jrPayM button{margin-top:14px;background:none;border:0;color:#6b6359;font:inherit;font-size:13px;cursor:pointer}
 @media print{.jrCover,.jrBar{display:none}.public.jrHasCover .publicHead{display:block}}
 `;
 const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
@@ -70,7 +79,8 @@ async function hub(){
     '<div class="menu"><a class="main" href="#timeline" data-go="tl"><span>The timeline</span><span>↓</span></a>'+
     '<a href="'+guide+'"><span>Wedding Day Guide</span><span>→</span></a>'+
     (portal?'<a href="'+esc(portal)+'"><span>Your wedding portal</span><span>→</span></a>':'')+
-    (payUrl?'<a href="'+esc(payUrl)+'" target="_blank" rel="noopener"><span>Pay your balance</span><span>→</span></a>':'')+'</div>'+
+    (payUrl?'<a href="'+esc(payUrl)+'" target="_blank" rel="noopener" data-pay><span>Pay your balance</span><span>→</span></a>':'')+'</div>'+
+    (payUrl&&cv.wise?'<div class="wiseNote">You can now pay your balance with <b>Wise</b> · bank transfer</div>':'')+
     (cv.paid&&!shared?'<div class="paid">Your balance is paid. Thank you!</div>':'')+
     '<div class="share"><span class="k">Share with your bridal party</span><div class="row"><button type="button" data-s="tl">The timeline</button><button type="button" data-s="guide">The guide</button><button type="button" data-s="all">Everything</button></div><small></small></div>'+
     '<div class="cue">Scroll ↓</div>';
@@ -81,11 +91,21 @@ async function hub(){
   el.querySelector('[data-go=tl]').addEventListener('click',goTl);
   /* sticky bar */
   const bar=document.createElement('div');bar.className='jrBar';
-  bar.innerHTML='<a href="#" data-top aria-label="Top"><img src="/jr-monogram-ink.png?v=1" alt="Jonhy &amp; Rose"></a><nav><a href="#" data-top>Portal</a><a href="#timeline" data-go="tl">Timeline</a><a href="'+guide+'">Guide</a>'+(portal?'<a href="'+esc(portal)+'">My portal</a>':'')+(payUrl?'<a class="pay" href="'+esc(payUrl)+'" target="_blank" rel="noopener">Pay</a>':'')+'</nav>';
+  bar.innerHTML='<a href="#" data-top aria-label="Top"><img src="/jr-monogram-ink.png?v=1" alt="Jonhy &amp; Rose"></a><nav><a href="#" data-top>Portal</a><a href="#timeline" data-go="tl">Timeline</a><a href="'+guide+'">Guide</a>'+(portal?'<a href="'+esc(portal)+'">My portal</a>':'')+(payUrl?'<a class="pay" href="'+esc(payUrl)+'" target="_blank" rel="noopener" data-pay>Pay</a>':'')+'</nav>';
   document.body.appendChild(bar);
   bar.querySelectorAll('[data-top]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();scrollTo({top:0,behavior:'smooth'})}));
   bar.querySelector('[data-go=tl]').addEventListener('click',goTl);
   const io=new IntersectionObserver(es=>es.forEach(en=>bar.classList.toggle('on',!en.isIntersecting)),{threshold:0,rootMargin:'-60px 0px 0px 0px'});io.observe(el);
+  /* pay chooser (Wise first, only when client_view.wise) */
+  if(payUrl&&cv.wise){const WISE='https://wise.com/pay/me/jonathana1856';
+    const open=e=>{e.preventDefault();const m=document.createElement('div');m.className='jrPayM';
+      m.innerHTML='<div class="sh"><h3>How would you like to pay?</h3><p>Choose the option that works best for you.</p>'+
+        '<a class="w" href="'+WISE+'" target="_blank" rel="noopener"><b>Wise · bank transfer</b><small>Enter your remaining balance and send us the receipt by email.</small></a>'+
+        '<a href="'+esc(payUrl)+'" target="_blank" rel="noopener"><b>Credit or debit card</b><small>Secure checkout with Stripe.</small></a>'+
+        '<button type="button">Cancel</button></div>';
+      m.addEventListener('click',ev=>{if(ev.target===m||ev.target.tagName==='BUTTON'||ev.target.closest('a'))setTimeout(()=>m.remove(),ev.target.closest('a')?300:0)});
+      document.body.appendChild(m)};
+    document.querySelectorAll('[data-pay]').forEach(a=>a.addEventListener('click',open))}
   /* share */
   el.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',async()=>{
     const k=b.dataset.s,base=location.origin+'/?timeline='+encodeURIComponent(slug)+'&s=1';
