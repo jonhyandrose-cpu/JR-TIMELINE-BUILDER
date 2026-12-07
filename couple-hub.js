@@ -80,7 +80,7 @@ async function hub(){
     '<a href="'+guide+'"><span>Wedding Day Guide</span><span>→</span></a>'+
     (portal?'<a href="'+esc(portal)+'"><span>Your wedding portal</span><span>→</span></a>':'')+
     (payUrl?'<a href="'+esc(payUrl)+'" target="_blank" rel="noopener" data-pay><span>Pay your balance</span><span>→</span></a>':'')+'</div>'+
-    (payUrl&&cv.wise?'<div class="wiseNote">You can now pay your balance with <b>Wise</b> · bank transfer</div>':'')+
+    (payUrl&&cv.wise?'<div class="wiseNote">You can now pay your balance with <b>Wise</b></div>':'')+
     (cv.paid&&!shared?'<div class="paid">Your balance is paid. Thank you!</div>':'')+
     '<div class="share"><span class="k">Share with your bridal party</span><div class="row"><button type="button" data-s="tl">The timeline</button><button type="button" data-s="guide">The guide</button><button type="button" data-s="all">Everything</button></div><small></small></div>'+
     '<div class="cue">Scroll ↓</div>';
@@ -100,7 +100,7 @@ async function hub(){
   if(payUrl&&cv.wise){const WISE='https://wise.com/pay/me/jonathana1856';
     const open=e=>{e.preventDefault();const m=document.createElement('div');m.className='jrPayM';
       m.innerHTML='<div class="sh"><h3>How would you like to pay?</h3><p>Choose the option that works best for you.</p>'+
-        '<a class="w" href="'+WISE+'" target="_blank" rel="noopener"><b>Wise · bank transfer</b><small>Enter your remaining balance and send us the receipt by email.</small></a>'+
+        '<a class="w" href="'+WISE+'" target="_blank" rel="noopener"><b>Wise</b><small>Enter your remaining balance and send us the receipt by email.</small></a>'+
         '<a href="'+esc(payUrl)+'" target="_blank" rel="noopener"><b>Credit or debit card</b><small>Secure checkout with Stripe.</small></a>'+
         '<button type="button">Cancel</button></div>';
       m.addEventListener('click',ev=>{if(ev.target===m||ev.target.tagName==='BUTTON'||ev.target.closest('a'))setTimeout(()=>m.remove(),ev.target.closest('a')?300:0)});
