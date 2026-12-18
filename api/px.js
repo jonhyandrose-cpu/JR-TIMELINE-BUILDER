@@ -7,7 +7,7 @@ const NAMES={welcome:'Welcome',proposal:'Propuesta',payment:'Pago final',contrac
 module.exports=async(req,res)=>{
   const q=req.query||{};const s=String(q.s||'').slice(0,80),e=String(q.e||'').slice(0,30);
   if(s){try{await fetch(RPC,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},
-    body:JSON.stringify({p_slug:s,p_event:'email_open',p_meta:{email:NAMES[e]||e||'correo'}})})}catch(err){}}
+    body:JSON.stringify({p_slug:s,p_event:'email_open',p_meta:{email:NAMES[e]||e||'correo',ip:String(req.headers['x-forwarded-for']||req.headers['x-real-ip']||'').split(',')[0].trim()}})})}catch(err){}}
   res.setHeader('Content-Type','image/gif');
   res.setHeader('Cache-Control','no-store, no-cache, must-revalidate, max-age=0');
   res.end(GIF);
